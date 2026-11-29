@@ -51,13 +51,15 @@ Objet `Doublage` :
 {"id": 7, "titre": "clip", "voix": "charles", "mode": "auto", "etat": "en_cours",
  "libelle": "en cours", "message": "separation : …", "position": null,
  "cout_estime_usd": 0.4, "cout_usd": null, "cree_le": 1764400000.0,
- "debut": 1764400100.0, "fin": null, "duree_s": 312.0,
+ "debut": 1764400100.0, "fin": null, "duree_s": 312.0, "reste_s": 540.0,
  "etapes": [{"nom": "separation", "debut": 1764400110.0, "fin": 1764400190.0, "duree_s": 80.0}],
  "pret": false, "fichier": "/doublages/7/fichier", "extension": ".mp4"}
 ```
 
 `etat` : `en_file` (avec `position` dans la file), `en_cours`, `fini`, `erreur`, `annule`.
 `duree_s` : temps écoulé depuis le début (en cours) ou total (fini).
+`reste_s` : temps restant estimé (en file ou en cours, d'après les doublages déjà finis), sinon `null`.
+`GET /doublages/{id}/etat` renvoie aussi `reste_s`.
 
 - `GET /api/v1/doublages` → `{"doublages": [Doublage]}` (50 derniers, plus récent d'abord).
 - `GET /api/v1/doublages/{id}` → `Doublage`.

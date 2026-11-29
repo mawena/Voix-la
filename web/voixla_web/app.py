@@ -324,7 +324,8 @@ def creer(conf=None):
                     depense=base.depense_du_mois(c['id']), taille_max=conf.taille_max_mo, duree_max=conf.duree_max_s,
                     positions={d['id']: travaux.position(d['id']) for d in doublages},
                     etapes={d['id']: etapes_de(d['id']) for d in doublages},
-                    durees={d['id']: duree_de(d) for d in doublages})
+                    durees={d['id']: duree_de(d) for d in doublages},
+                    restes={d['id']: reste_de(d) for d in doublages})
 
     @app.post('/compte')
     def compte_post(req: Request, nom: str = Form(''), mot_de_passe: str = Form(''), csrf: str = Form('')):
@@ -666,7 +667,7 @@ def creer(conf=None):
                 f.seek(max(0, j.stat().st_size - 20000))
                 journal = f.read().decode('utf-8', 'replace')
         return page(req, 'doublage.html', d=d, fichiers=fichiers, pistes={n: PISTES[n] for n in pistes_resultat(d)},
-                    etapes=etapes_de(did), duree=duree_de(d),
+                    etapes=etapes_de(did), duree=duree_de(d), reste=reste_de(d),
                     journal=journal, relancable=relancable(d), position=travaux.position(did) if d['etat'] == 'en_file' else None)
 
     @app.get('/doublages/{did}/fichier/{ext}')
@@ -687,7 +688,7 @@ def creer(conf=None):
         courante = next((e for e in reversed(etapes) if e['fin'] is None), None)
         return JSONResponse({'etat': d['etat'], 'libelle': ETATS.get(d['etat'], d['etat']), 'message': d['message'],
                              'cout_usd': d['cout_usd'], 'position': travaux.position(did), 'duree_s': duree_de(d),
-                             'etape': ETAPES.get(courante['nom'], courante['nom']) if courante else None,
+                             'reste_s': reste_de(d), 'etape': ETAPES.get(courante['nom'], courante['nom']) if courante else None,
                              'etape_s': courante['duree_s'] if courante else None})
 
     @app.get('/doublages/{did}/fichier')
@@ -751,6 +752,19 @@ def creer(conf=None):
     def duree_de(d):
         return round((d['fin'] or time.time()) - d['debut'], 1) if d['debut'] else None
 
+    def reste_de(d):
+        """Temps restant estimé (s) d'un doublage en file ou en cours : durée attendue, d'après le rapport
+        durée / coût estimé des 20 derniers doublages finis (la durée suit la longueur de la vidéo), moins le temps écoulé."""
+        if d['etat'] not in ('en_file', 'en_cours') or not d['cout_estime_usd']:
+            return None
+        rapports = sorted(r['duree'] / r['cout'] for r in base.tous(
+            "SELECT fin - debut AS duree, cout_estime_usd AS cout FROM doublages WHERE etat = 'fini' AND debut IS NOT NULL"
+            " AND fin IS NOT NULL AND cout_estime_usd > 0 ORDER BY id DESC LIMIT 20"))
+        if len(rapports) < 3:
+            return None
+        attendu = rapports[len(rapports) // 2] * d['cout_estime_usd']
+        return round(max(0.0, attendu - (duree_de(d) or 0)), 0)
+
     def doublage_json(d):
         duree = duree_de(d)
         pret = d['etat'] == 'fini' and bool(d['sortie'])
@@ -758,7 +772,7 @@ def creer(conf=None):
                 'libelle': ETATS.get(d['etat'], d['etat']), 'message': d['message'],
                 'position': travaux.position(d['id']) if d['etat'] == 'en_file' else None,
                 'cout_estime_usd': d['cout_estime_usd'], 'cout_usd': d['cout_usd'], 'cree_le': d['cree_le'],
-                'debut': d['debut'], 'fin': d['fin'], 'duree_s': duree, 'etapes': etapes_de(d['id']),
+                'debut': d['debut'], 'fin': d['fin'], 'duree_s': duree, 'reste_s': reste_de(d), 'etapes': etapes_de(d['id']),
                 'pret': pret, 'fichier': f'/doublages/{d["id"]}/fichier' if pret else None,
                 'extension': Path(d['sortie']).suffix if pret else None}
 

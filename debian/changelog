@@ -1,3 +1,12 @@
+voix-la (0.29.0) unstable; urgency=medium
+
+  * Appli Android (android/), APK sur https://voix-la.mawena.cloud/android.
+  * Site : API pour l'appli (jetons Bearer), page de suivi d'un doublage
+    (étapes et temps pris, lecteur à pistes, paroles synchronisées, pistes
+    à télécharger), relance d'un doublage en erreur ou annulé.
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 29 Nov 2026 13:45:00 +0100
+
 voix-la (0.28.3) unstable; urgency=medium
 
   * Correctif : l'envoi des vidéos devenait de plus en plus lent ; les envois

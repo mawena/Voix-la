@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voix-là</string>
+    <string name="canal_doublages">Doublages terminés</string>
+    <string name="canal_doublages_desc">Prévient quand un doublage est fini ou en erreur.</string>
+    <string name="canal_envois">Envois en cours</string>
+    <string name="canal_envois_desc">Progression de l\'envoi d\'une vidéo ou d\'un son.</string>
+    <string name="envoi_en_cours">Envoi en cours…</string>
+    <string name="notif_fini">Doublage prêt</string>
+    <string name="notif_erreur">Doublage en erreur</string>
+</resources>

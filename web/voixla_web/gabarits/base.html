@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block titre %}Voix-là{% endblock %} · Voix-là</title>
 <link rel="icon" href="/statique/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/statique/style.css?v=5">
+<link rel="stylesheet" href="/statique/style.css?v=8">
 </head>
 <body>
 {% set chemin = request.url.path %}
@@ -18,6 +18,7 @@
       <p class="menu-titre">Espace</p>
       <a href="/tableau"{% if chemin == '/tableau' %} aria-current="page"{% endif %}><svg class="icone-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/></svg>Mes doublages</a>
       {% if moi.admin %}<a href="/admin"{% if chemin == '/admin' %} aria-current="page"{% endif %}><svg class="icone-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>Administration</a>{% endif %}
+      {% if apk %}<a href="/android" download><svg class="icone-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Appli Android</a>{% endif %}
     </nav>
     <div class="qui">
       <span class="avatar" aria-hidden="true">{{ (moi.nom or moi.email)[:1]|upper }}</span>
@@ -46,7 +47,7 @@
 </main>
 <footer class="pied">
   <span>© Voix-là · doublage avec votre propre voix</span>
-  <span><a href="/">Accueil</a> · <a href="/connexion">Se connecter</a></span>
+  <span><a href="/">Accueil</a> · <a href="/connexion">Se connecter</a>{% if apk %} · <a href="/android" download>Appli Android</a>{% endif %}</span>
 </footer>
 {% endif %}
 {% endblock %}

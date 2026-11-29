@@ -132,7 +132,7 @@ class Travaux:
         dest.mkdir(parents=True, exist_ok=True)
         for f in sorted(garde.iterdir()):
             if f.is_file():
-                shutil.move(f, dest / f.name)
+                shutil.move(f, dest / f.name, copy_function=shutil.copyfile)
         shutil.rmtree(garde, ignore_errors=True)
 
     def _doublage(self, did):

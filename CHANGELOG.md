@@ -7,6 +7,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.28.1] - 2026-11-29
+
+### Corrigé
+- Doublage en échec (« Input/output error ») quand la voix est rangée sur le stockage monté par rclone :
+  les copies et déplacements de fichiers ne recopient plus les métadonnées (attributs étendus que rclone refuse).
+
 ## [0.28.0] - 2026-11-29
 
 ### Modifié
@@ -1002,7 +1008,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.1...HEAD
+[0.28.1]: https://github.com/mawena/Voix-la/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/mawena/Voix-la/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/mawena/Voix-la/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/mawena/Voix-la/compare/v0.26.1...v0.26.2

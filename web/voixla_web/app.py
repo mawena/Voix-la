@@ -306,12 +306,12 @@ def creer(conf=None):
                          time.time())
         dest = travaux.dossier_compte(c['id']) / 'enregistrements' / f'{vid}{Path(nom_fichier).suffix.lower()}'
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(source, dest)
+        shutil.move(source, dest, copy_function=shutil.copyfile)
         if chants:  # gardées jusqu'à ce que la voix soit prête (voir Travaux._voix)
             garde = dest.parent / f'{vid}-chant'
             garde.mkdir(exist_ok=True)
             for p in chants:
-                shutil.move(p, garde / Path(p).name)
+                shutil.move(p, garde / Path(p).name, copy_function=shutil.copyfile)
         travaux.ajouter_voix(vid)
         return f'Voix {nom} en préparation.'
 
@@ -327,7 +327,7 @@ def creer(conf=None):
         d = base.un('SELECT * FROM doublages WHERE id = ?', did)
         dd = travaux.dossier_doublage(d)
         dd.mkdir(parents=True, exist_ok=True)
-        shutil.move(source, dd / d['fichier'])
+        shutil.move(source, dd / d['fichier'], copy_function=shutil.copyfile)
         duree = _duree(dd / d['fichier'])
         if not duree or duree > conf.duree_max_s:
             shutil.rmtree(dd, ignore_errors=True)

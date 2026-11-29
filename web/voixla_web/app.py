@@ -18,6 +18,7 @@ from starlette.requests import ClientDisconnect
 from . import config as configuration
 from . import securite as s
 from .base import Base
+from .chansons import CHANSONS, IDS as IDS_CHANSONS
 from .travaux import COUT_PAR_DEFAUT, Travaux
 
 ICI = Path(__file__).parent
@@ -32,6 +33,8 @@ def nom_voix(texte):
 EXT_MEDIA = {'.mp4', '.mkv', '.webm', '.mov', '.avi', '.mp3', '.wav', '.flac', '.m4a', '.ogg', '.opus'}
 EXT_SON = {'.mp3', '.wav', '.flac', '.m4a', '.ogg', '.opus', '.webm', '.mp4'}
 MAX_VOIX_MO = 50
+# formats de prise chantée lus tels quels par affiner.py ; les autres (webm, mp4…) passent en wav
+EXT_CHANT = {'.wav', '.flac', '.m4a', '.mp3', '.ogg', '.opus'}
 TAILLE_MORCEAU = 8 * 1024 * 1024   # sous le client_max_body_size de nginx
 ETATS = {'en_file': 'en file', 'en_cours': 'en cours', 'fini': 'fini', 'erreur': 'erreur', 'annule': 'annulé',
          'prete': 'prête'}
@@ -295,13 +298,19 @@ def creer(conf=None):
             return 'Budget du mois atteint : réessayez le mois prochain.'
         return None
 
-    def _finir_voix(c, nom, nom_fichier, source):
-        """Range l'enregistrement reçu (source) et met la voix en file. Renvoie le message pour l'utilisateur."""
+    def _finir_voix(c, nom, nom_fichier, source, chants=()):
+        """Range l'enregistrement reçu (source) et les prises chantées éventuelles, puis met la voix en file.
+        Renvoie le message pour l'utilisateur."""
         vid = base.faire("INSERT INTO voix (compte, nom, etat, cree_le) VALUES (?, ?, 'en_file', ?)", c['id'], nom,
                          time.time())
         dest = travaux.dossier_compte(c['id']) / 'enregistrements' / f'{vid}{Path(nom_fichier).suffix.lower()}'
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(source, dest)
+        if chants:  # gardées jusqu'à ce que la voix soit prête (voir Travaux._voix)
+            garde = dest.parent / f'{vid}-chant'
+            garde.mkdir(exist_ok=True)
+            for p in chants:
+                shutil.move(p, garde / Path(p).name)
         travaux.ajouter_voix(vid)
         return f'Voix {nom} en préparation.'
 
@@ -346,6 +355,65 @@ def creer(conf=None):
             return aller('/tableau', f'Enregistrement trop lourd ({MAX_VOIX_MO} Mo au plus).', req)
         return aller('/tableau', _finir_voix(c, nom, enregistrement.filename, tmp), req)
 
+    # --- Assistant de création de voix (parole guidée + prises chantées) ---
+    @app.get('/voix/nouvelle', response_class=HTMLResponse)
+    def voix_nouvelle(req: Request):
+        exiger(req)
+        return page(req, 'assistant.html', chansons=CHANSONS)
+
+    @app.get('/assistant/chansons.json')
+    def assistant_chansons():
+        return {'chansons': CHANSONS}
+
+    @app.post('/voix/assistant')
+    async def voix_assistant(req: Request, nom: str = Form(''), csrf: str = Form(''),
+                             parole: list[UploadFile] = File([]), chant: list[UploadFile] = File([]),
+                             chant_chanson: list[str] = Form([])):
+        c = exiger(req)
+
+        def erreur(texte):
+            return JSONResponse({'ok': False, 'erreur': texte}, 400)
+
+        if not s.csrf_ok(req.session, csrf):
+            return erreur('Jeton de formulaire expiré : rechargez la page.')
+        nom = nom_voix(nom)
+        if not parole:
+            return erreur('Aucun enregistrement de parole reçu.')
+        for f in [*parole, *chant]:
+            if refus := _refus_voix(c, nom, f.filename or 'son.webm'):
+                return erreur(refus)
+        dossier = _dossier_envois(c) / f'assistant-{secrets.token_hex(8)}'
+        dossier.mkdir(parents=True)
+        try:
+            reste = MAX_VOIX_MO * 2
+            recus = []
+            for i, f in enumerate([*parole, *chant]):
+                dest = dossier / f'{i}{Path(f.filename or "son.webm").suffix.lower()}'
+                if not await _recevoir(f, dest, reste):
+                    return erreur(f'Enregistrements trop lourds ({MAX_VOIX_MO * 2} Mo au plus en tout).')
+                reste -= dest.stat().st_size / (1024 * 1024)
+                recus.append(dest)
+            paroles, chants = recus[:len(parole)], recus[len(parole):]
+            # toutes les prises de parole en un seul wav mono
+            voix_wav = dossier / 'parole.wav'
+            if not _vers_wav(paroles, voix_wav):
+                return erreur('Enregistrement de parole illisible : réessayez.')
+            # prises chantées : converties si affiner ne sait pas les lire, rangées à côté de l'enregistrement
+            prises = []
+            for n, src in enumerate(chants, 1):
+                ident = chant_chanson[n - 1] if n <= len(chant_chanson) else ''
+                ident = ident if ident in IDS_CHANSONS else 'libre'
+                cible = dossier / f'4-chanson-{ident}-{n}{src.suffix if src.suffix in EXT_CHANT else ".wav"}'
+                if src.suffix in EXT_CHANT:
+                    src.rename(cible)
+                elif not _vers_wav([src], cible):
+                    continue
+                prises.append(cible)
+            message = _finir_voix(c, nom, 'assistant.wav', voix_wav, prises)
+            return {'ok': True, 'message': message, 'redirection': '/tableau'}
+        finally:
+            shutil.rmtree(dossier, ignore_errors=True)
+
     @app.post('/voix/{vid}/supprimer')
     def voix_supprimer(req: Request, vid: int, csrf: str = Form('')):
         c = exiger(req, csrf=csrf)
@@ -353,6 +421,7 @@ def creer(conf=None):
         if v and v['etat'] != 'en_cours':
             base.faire('DELETE FROM voix WHERE id = ?', vid)
             shutil.rmtree(travaux.dossier_compte(c['id']) / 'donnees' / 'voix' / v['nom'], ignore_errors=True)
+            shutil.rmtree(travaux.dossier_compte(c['id']) / 'enregistrements' / f'{vid}-chant', ignore_errors=True)
         return aller('/tableau')
 
     @app.post('/doublages')
@@ -565,6 +634,19 @@ async def _recevoir(fichier, dest, max_mo):
                 return False
             f.write(morceau)
     return True
+
+
+def _vers_wav(sources, dest):
+    """Met bout à bout les sources (n'importe quel format lu par ffmpeg) en un wav mono 44,1 kHz."""
+    entrees = [a for src in sources for a in ('-i', str(src))]
+    filtre = ''.join(f'[{i}:a]' for i in range(len(sources))) + f'concat=n={len(sources)}:v=0:a=1[s]'
+    try:
+        r = subprocess.run(['nice', '-n', '10', 'ffmpeg', '-v', 'error', '-y', *entrees, '-filter_complex', filtre,
+                            '-map', '[s]', '-ac', '1', '-ar', '44100', str(dest)],
+                           capture_output=True, timeout=600)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0 and dest.exists() and dest.stat().st_size > 44
 
 
 def _duree(chemin):

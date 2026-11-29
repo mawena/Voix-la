@@ -7,6 +7,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.26.0] - 2026-11-29
+
+### Ajouté
+- Service web : assistant pas à pas pour ajouter sa voix (`/voix/nouvelle`), pensé pour qu'un enfant de 6 ans le
+  suive seul : accord d'un adulte, prénom et animal-copain, test du micro, petites phrases lues à voix haute puis
+  répétées (étoiles), karaoké sur des comptines du domaine public (Au clair de la lune, Frère Jacques, Ah ! vous
+  dirai-je maman, Une souris verte, Sur le pont d'Avignon, Fais dodo Colas) avec mélodie jouée, syllabe surlignée et
+  réglage du ton, envoi avec fusée et confettis.
+- `POST /voix/assistant` : prises de parole mises bout à bout en un seul wav ; prises chantées rangées dans
+  `voix/<nom>/chant/` pour un futur `affiner`. `GET /assistant/chansons.json` : les comptines (notes et syllabes).
+
 ## [0.25.0] - 2026-11-25
 
 ### Modifié
@@ -953,7 +964,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.25.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/mawena/Voix-la/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/mawena/Voix-la/compare/v0.24.2...v0.25.0
 [0.21.1]: https://github.com/mawena/Voix-la/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/mawena/Voix-la/compare/v0.20.2...v0.21.0

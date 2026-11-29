@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block titre %}Ajouter ma voix{% endblock %}
+{% block contenu %}
+<link rel="stylesheet" href="/statique/assistant.css?v=1">
+<noscript>
+  <p class="erreur">Cet assistant a besoin de JavaScript. Utilisez plutôt le formulaire « Envoyer un fichier » du <a href="/tableau">tableau</a>.</p>
+</noscript>
+
+<div id="ast" class="ast" data-csrf="{{ csrf }}" data-chansons="/assistant/chansons.json" data-envoi="/voix/assistant" hidden>
+
+  <div class="ast-barre">
+    <button type="button" class="ast-rond ast-retour" aria-label="Revenir en arrière" disabled>⬅</button>
+    <ol class="ast-points" aria-label="Étapes">
+      <li aria-label="Bonjour">👋</li><li aria-label="Prénom">🙂</li><li aria-label="Micro">🎤</li>
+      <li aria-label="Parler">💬</li><li aria-label="Chanter">🎵</li><li aria-label="Bravo">🏆</li>
+    </ol>
+    <button type="button" class="ast-rond ast-reecouter" aria-label="Réécouter la consigne">🔊</button>
+  </div>
+
+  <div class="ast-scene" aria-hidden="true">
+    <svg class="ast-mascotte" viewBox="0 0 120 120">
+      <defs>
+        <radialGradient id="ast-corps" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#C9B6FF"/><stop offset="1" stop-color="#7C4DFF"/></radialGradient>
+      </defs>
+      <g class="ast-m-antenne"><path d="M60 22 Q64 10 74 8" stroke="#C9B6FF" stroke-width="4" fill="none" stroke-linecap="round"/><text x="70" y="12" font-size="16" fill="#FFD54A">♪</text></g>
+      <path class="ast-m-corps" d="M60 22c26 0 44 18 44 44 0 26-18 44-44 44S16 92 16 66c0-26 18-44 44-44z" fill="url(#ast-corps)"/>
+      <g class="ast-m-bras-g"><path d="M18 70 Q4 62 8 50" stroke="#7C4DFF" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+      <g class="ast-m-bras-d"><path d="M102 70 Q116 62 112 50" stroke="#7C4DFF" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+      <g class="ast-m-yeux"><ellipse cx="46" cy="58" rx="8" ry="10" fill="#fff"/><ellipse cx="74" cy="58" rx="8" ry="10" fill="#fff"/>
+        <circle cx="48" cy="60" r="4.5" fill="#1B1442"/><circle cx="76" cy="60" r="4.5" fill="#1B1442"/>
+        <circle cx="49.5" cy="58" r="1.6" fill="#fff"/><circle cx="77.5" cy="58" r="1.6" fill="#fff"/></g>
+      <circle cx="36" cy="74" r="5" fill="#FF8FC8" opacity=".7"/><circle cx="84" cy="74" r="5" fill="#FF8FC8" opacity=".7"/>
+      <ellipse class="ast-m-bouche" cx="60" cy="80" rx="9" ry="5" fill="#1B1442"/>
+    </svg>
+    <span class="ast-copain">🦊</span>
+  </div>
+
+  <p class="ast-annonce" id="ast-annonce" aria-live="polite" role="status"></p>
+
+  <!-- 0. Bonjour (pour le grand) -->
+  <section class="ast-ecran" data-ecran="0" aria-labelledby="ast-t0">
+    <h1 id="ast-t0" tabindex="-1" class="ast-titre">Bonjour ! 👋</h1>
+    <div class="ast-grand">
+      <p class="ast-grand-titre">👨‍👩‍👧 Pour le grand</p>
+      <p>En 5 minutes environ, votre enfant répète quelques petites phrases puis chante une ou deux comptines. Sa voix sert à créer ses doublages sur votre compte ; vous pouvez la supprimer à tout moment depuis le tableau.</p>
+      <ul class="ast-conseils">
+        <li><span aria-hidden="true">🎧</span> Un casque ou des écouteurs : la musique ne s’entendra pas dans l’enregistrement.</li>
+        <li><span aria-hidden="true">🤫</span> Une pièce calme, sans télé ni musique.</li>
+        <li><span aria-hidden="true">📱</span> Le téléphone à une main de la bouche.</li>
+      </ul>
+      <label class="ast-case"><input type="checkbox" class="ast-accord"> <span>J’autorise l’enregistrement de la voix de mon enfant</span></label>
+      <p class="ast-reprise" hidden></p>
+    </div>
+    <button type="button" class="ast-gros ast-suivant" data-vers="1" disabled>C’est parti ! <span aria-hidden="true">▶</span></button>
+  </section>
+
+  <!-- 1. Prénom et copain -->
+  <section class="ast-ecran" data-ecran="1" aria-labelledby="ast-t1" hidden>
+    <h2 id="ast-t1" tabindex="-1" class="ast-titre">Comment tu t’appelles ?</h2>
+    <label for="ast-prenom" class="ast-cache">Ton prénom</label>
+    <input id="ast-prenom" class="ast-prenom" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="Prénom">
+    <h3 class="ast-sous-titre">Choisis ton copain !</h3>
+    <div class="ast-copains" role="group" aria-label="Animaux copains"></div>
+    <button type="button" class="ast-gros ast-suivant" data-vers="2" disabled>Suivant <span aria-hidden="true">▶</span></button>
+  </section>
+
+  <!-- 2. Test du micro -->
+  <section class="ast-ecran" data-ecran="2" aria-labelledby="ast-t2" hidden>
+    <h2 id="ast-t2" tabindex="-1" class="ast-titre">On allume le micro 🎤</h2>
+    <div class="ast-miroir">
+      <span class="ast-visage" aria-hidden="true">🦊</span>
+      <div class="ast-barres" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <p class="ast-bulle" hidden>Dis « Bonjour ! »</p>
+    <p class="ast-erreur" role="alert" hidden></p>
+    <button type="button" class="ast-gros ast-allumer">🎤 Allumer le micro</button>
+    <button type="button" class="ast-gros ast-suivant" data-vers="3" hidden disabled>Suivant <span aria-hidden="true">▶</span></button>
+  </section>
+
+  <!-- 3. Parler -->
+  <section class="ast-ecran" data-ecran="3" aria-labelledby="ast-t3" hidden>
+    <h2 id="ast-t3" tabindex="-1" class="ast-cache">Répète les phrases</h2>
+    <div class="ast-etoiles" aria-label="Étoiles gagnées"></div>
+    <div class="ast-phrase">
+      <div class="ast-image" aria-hidden="true"></div>
+      <p class="ast-texte"></p>
+      <button type="button" class="ast-rond ast-dire" aria-label="Écouter la phrase">🔊</button>
+    </div>
+    <p class="ast-erreur" role="alert" hidden></p>
+    <div class="ast-micro-zone">
+      <button type="button" class="ast-enregistrer" aria-label="Enregistrer"><span class="ast-point-rouge" aria-hidden="true"></span></button>
+    </div>
+    <div class="ast-apres" hidden>
+      <button type="button" class="ast-rond ast-moyen ast-ecouter-prise" aria-label="Réécouter">👂</button>
+      <button type="button" class="ast-rond ast-moyen ast-refaire" aria-label="Refaire">🔁</button>
+      <button type="button" class="ast-gros ast-phrase-suivante" aria-label="Phrase suivante">▶</button>
+    </div>
+    <button type="button" class="ast-lien ast-passer">Passer cette phrase</button>
+  </section>
+
+  <!-- 4. Chanter -->
+  <section class="ast-ecran" data-ecran="4" aria-labelledby="ast-t4" hidden>
+    <h2 id="ast-t4" tabindex="-1" class="ast-titre">À toi de chanter ! 🎵</h2>
+    <div class="ast-choix">
+      <p class="ast-petit">Touche une chanson pour l’écouter. Choisis-en 2 ou 3 !</p>
+      <div class="ast-chansons" role="group" aria-label="Chansons"></div>
+      <p class="ast-erreur" role="alert" hidden></p>
+      <button type="button" class="ast-gros ast-chanter" disabled>🎤 On chante !</button>
+      <button type="button" class="ast-gros ast-vers-bravo" hidden>Fini ! <span aria-hidden="true">🏆</span></button>
+    </div>
+    <div class="ast-karaoke" hidden>
+      <p class="ast-k-titre"></p>
+      <div class="ast-scene-k">
+        <div class="ast-ligne-k"><span class="ast-balle" aria-hidden="true"></span><div class="ast-syllabes"></div></div>
+        <div class="ast-ligne-suivante" aria-hidden="true"></div>
+        <div class="ast-decompte" aria-hidden="true" hidden></div>
+      </div>
+      <div class="ast-ton" role="group" aria-label="Hauteur de la musique">
+        <button type="button" class="ast-rond ast-moyen ast-grave" aria-label="Plus grave">🐻</button>
+        <span class="ast-ton-niveau" aria-live="polite"></span>
+        <button type="button" class="ast-rond ast-moyen ast-aigu" aria-label="Plus aigu">🐭</button>
+      </div>
+      <p class="ast-erreur" role="alert" hidden></p>
+      <button type="button" class="ast-gros ast-commencer">▶ Commencer</button>
+      <button type="button" class="ast-gros ast-stop" hidden>⏹ Stop</button>
+      <div class="ast-apres" hidden>
+        <button type="button" class="ast-rond ast-moyen ast-ecouter-chant" aria-label="Réécouter">👂</button>
+        <button type="button" class="ast-rond ast-moyen ast-refaire-chant" aria-label="Refaire">🔁</button>
+        <button type="button" class="ast-gros ast-chanson-suivante" aria-label="Chanson suivante">▶</button>
+      </div>
+      <button type="button" class="ast-lien ast-autres">Choisir d’autres chansons</button>
+    </div>
+  </section>
+
+  <!-- 5. Bravo -->
+  <section class="ast-ecran" data-ecran="5" aria-labelledby="ast-t5" hidden>
+    <h2 id="ast-t5" tabindex="-1" class="ast-titre">Bravo ! 🏆</h2>
+    <div class="ast-bilan"></div>
+    <div class="ast-lancement">
+      <div class="ast-piste" role="progressbar" aria-label="Envoi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="ast-fusee" aria-hidden="true">🚀</span>
+        <span class="ast-lune" aria-hidden="true">🌕</span>
+      </div>
+      <p class="ast-pourcent" aria-hidden="true"></p>
+    </div>
+    <p class="ast-erreur" role="alert" hidden></p>
+    <button type="button" class="ast-gros ast-envoyer">🚀 Envoyer ma voix</button>
+    <button type="button" class="ast-lien ast-changer-prenom" hidden>Changer le prénom</button>
+    <a class="ast-gros ast-fin" href="/tableau" hidden>Voir mon tableau <span aria-hidden="true">▶</span></a>
+  </section>
+
+  <div class="ast-confettis" aria-hidden="true"></div>
+</div>
+
+<script src="/statique/assistant.js?v=1" defer></script>
+{% endblock %}

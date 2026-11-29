@@ -194,7 +194,9 @@ class Travaux:
             elif t == 'sortie':
                 f = e.get('mp4') or e.get('mp3')
                 if f:
-                    rel = os.path.relpath(f, self.dossier_doublage({'compte': self._compte(did), 'id': did}))
+                    # chemins réels des deux côtés : le dossier des comptes peut être un lien (stockage rclone)
+                    rel = os.path.relpath(os.path.realpath(f),
+                                          os.path.realpath(self.dossier_doublage({'compte': self._compte(did), 'id': did})))
                     self.base.faire('UPDATE doublages SET sortie = ? WHERE id = ?', rel, did)
             elif t == 'erreur':
                 self.base.faire('UPDATE doublages SET message = ? WHERE id = ?', str(e.get('message'))[:500], did)

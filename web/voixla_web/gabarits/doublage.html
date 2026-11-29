@@ -7,7 +7,7 @@
     <h1 class="titre-doublage">{{ d.titre }}</h1>
     <span class="etat {{ d.etat }}">{{ etats.get(d.etat, d.etat) }}</span>
   </div>
-  <p class="doux">Voix {{ d.voix }} · {{ d.cree_le|date }} · {{ (d.cout_usd if d.cout_usd is not none else d.cout_estime_usd)|dollars }}{% if duree is not none %} · <span class="duree">{{ duree|duree }}</span>{% endif %}</p>
+  <p class="doux">Voix {{ d.voix }} · {{ d.cree_le|date }} · {{ (d.cout_usd if d.cout_usd is not none else d.cout_estime_usd)|dollars }}{% if duree is not none %} · <span class="duree">{{ duree|duree }}</span>{% endif %}{% if reste is defined and reste is not none %} · <span class="reste">{% if reste > 30 %}≈ {{ reste|duree }} restantes{% else %}bientôt fini{% endif %}</span>{% endif %}</p>
   <p class="doux info">{% if position %}Rang {{ position }} dans la file{% elif d.message %}{{ d.message }}{% endif %}</p>
 
   {% if fichiers %}
@@ -96,6 +96,8 @@
           const e = await r.json();
           if (e.etat !== carte.dataset.etat) { location.reload(); return; }
           document.querySelectorAll('.duree').forEach(x => { if (e.duree_s != null) x.textContent = lisible(e.duree_s); });
+          const reste = carte.querySelector('.reste');
+          if (reste && e.reste_s != null) reste.textContent = e.reste_s > 30 ? '≈ ' + lisible(e.reste_s) + ' restantes' : 'bientôt fini';
           const info = carte.querySelector('.info');
           info.textContent = e.etat === 'en_file' && e.position ? 'Rang ' + e.position + ' dans la file'
             : (e.etape ? e.etape + ' (' + lisible(e.etape_s) + ')' : '') + (e.message ? (e.etape ? ' — ' : '') + e.message : '');

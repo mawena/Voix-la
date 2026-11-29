@@ -7,6 +7,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.30.0] - 2026-11-29
+
+### Ajouté
+
+- Site : temps restant estimé d'un doublage en file ou en cours (« ≈ 6 min restantes »), dans
+  le tableau et la page du doublage, mis à jour en direct. Calcul : médiane du rapport durée / coût
+  estimé des 20 derniers doublages finis, multipliée par le coût estimé du doublage.
+- API : champ `reste_s` dans l'objet Doublage et dans `/doublages/{id}/etat`.
+
 ## [0.29.0] - 2026-11-29
 
 ### Ajouté
@@ -1039,7 +1048,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.29.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/mawena/Voix-la/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mawena/Voix-la/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/mawena/Voix-la/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/mawena/Voix-la/compare/v0.28.1...v0.28.2

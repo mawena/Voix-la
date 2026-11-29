@@ -69,6 +69,16 @@ def test_envoi_sans_csrf_et_etapes(env, monkeypatch):
     travaux.base.faire("UPDATE doublages SET etat = 'en_cours', debut = ? WHERE id = ?", t - 312, did)
     et = cl.get(f'/doublages/{did}/etat', headers=h).json()
     assert 311 <= et['duree_s'] <= 330 and et['etape'] == 'conversion' and et['etape_s'] >= 3
+    assert et['reste_s'] is None  # pas encore assez de doublages finis pour estimer
+    for i in range(3):
+        travaux.base.faire("INSERT INTO doublages (compte, voix, fichier, titre, mode, etat, cout_estime_usd, cree_le, debut, fin)"
+                           " SELECT compte, voix, fichier, titre, mode, 'fini', 1.0, ?, ?, ? FROM doublages WHERE id = ?",
+                           t, t - 1000, t, did)
+    travaux.base.faire("UPDATE doublages SET cout_estime_usd = 1.0 WHERE id = ?", did)
+    et = cl.get(f'/doublages/{did}/etat', headers=h).json()
+    assert 670 <= et['reste_s'] <= 690
+    assert 'restantes' in cl.get(f'/doublages/{did}', headers=h).text
+    travaux.base.faire("DELETE FROM doublages WHERE id != ?", did)
     page = cl.get('/tableau', headers=h).text
     assert 'class="temps"' in page and '5 min 1' in page and 'separation' in page and '6 s' in page
     # page de détail : lecteur, paroles, étapes, fichiers rendus

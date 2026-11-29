@@ -65,11 +65,17 @@ class Travaux:
             return 0
         return self.base.un("SELECT COUNT(*) FROM doublages WHERE etat = 'en_file' AND id <= ?", did)[0]
 
-    def budget_restant(self, compte):
+    def plafond_compte(self, compte):
+        """Budget mensuel du compte, ou None s'il n'a pas de limite propre."""
         c = self.base.compte(compte)
-        perso = c['budget_usd'] if c and c['budget_usd'] is not None else self.conf.budget_compte_usd
-        return round(min(perso - self.base.depense_du_mois(compte),
-                         self.conf.budget_mensuel_usd - self.base.depense_du_mois()), 2)
+        return c['budget_usd'] if c and c['budget_usd'] is not None else self.conf.budget_compte_usd
+
+    def budget_restant(self, compte):
+        restant = self.conf.budget_mensuel_usd - self.base.depense_du_mois()
+        plafond = self.plafond_compte(compte)
+        if plafond is not None:
+            restant = min(restant, plafond - self.base.depense_du_mois(compte))
+        return round(restant, 2)
 
     # --- Boucle ---
     def _boucle(self):

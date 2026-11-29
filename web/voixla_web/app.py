@@ -257,6 +257,7 @@ def creer(conf=None):
         voix = base.tous('SELECT * FROM voix WHERE compte = ? ORDER BY nom', c['id'])
         doublages = base.tous('SELECT * FROM doublages WHERE compte = ? AND supprime_le IS NULL ORDER BY id DESC LIMIT 50', c['id'])
         return page(req, 'tableau.html', voix=voix, doublages=doublages, restant=travaux.budget_restant(c['id']),
+                    plafond=travaux.plafond_compte(c['id']),
                     depense=base.depense_du_mois(c['id']), taille_max=conf.taille_max_mo, duree_max=conf.duree_max_s,
                     positions={d['id']: travaux.position(d['id']) for d in doublages})
 

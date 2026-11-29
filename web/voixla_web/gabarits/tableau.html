@@ -6,12 +6,18 @@
     <h1>Bonjour{% if moi.nom %} {{ moi.nom }}{% endif %}</h1>
     <p class="doux">Vos voix, vos vidéos, et ce qui est en cours.</p>
   </div>
+  {% if plafond is not none %}
   {% set total_budget = depense + restant %}
   <div class="budget">
     <p><strong>{{ restant|dollars }}</strong> <span class="doux">restants ce mois</span></p>
     <div class="jauge"><span style="width:{{ ((depense / total_budget * 100) if total_budget else 100)|round|int }}%"></span></div>
     <small class="doux">{{ depense|dollars }} utilisés sur {{ total_budget|dollars }}</small>
   </div>
+  {% else %}
+  <div class="budget">
+    <p><strong>{{ depense|dollars }}</strong> <span class="doux">utilisés ce mois</span></p>
+  </div>
+  {% endif %}
 </div>
 {% if not moi.email_valide %}<p class="erreur">Confirmez votre adresse e-mail (lien reçu par courriel) pour lancer des doublages.</p>{% endif %}
 

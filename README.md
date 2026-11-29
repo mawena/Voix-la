@@ -1038,7 +1038,7 @@ envoyer des vidéos ou des sons à doubler ; le calcul tourne sur Modal, le site
   débit, temps restant). Un morceau coupé est renvoyé (8 essais, la position est relue sur le serveur) et l'envoi
   peut être annulé ; un envoi abandonné est effacé au bout de 24 h. Sans JavaScript, le formulaire classique marche.
 - **Coûts** : chaque doublage est compté (durée du calcul Modal x 6,25 $/h, prix de la carte la plus chère) ; budget
-  global de 25 $ par mois et de 2 $ par compte par défaut. Un doublage qui dépasserait le budget est refusé.
+  global de 25 $ par mois ; pas de limite par compte par défaut (l'admin peut en fixer une à un compte). Un doublage qui dépasserait le budget est refusé.
 - **Administration** (adresses de `admins`) : liste des comptes, blocage, budget propre à un compte.
 
 ### Installation sur le serveur
@@ -1065,7 +1065,7 @@ fichier). Le client Portier se déclare dans `/etc/portier/portier.toml` (bloc `
 | `ecoute`, `port` | adresse d'écoute locale | `127.0.0.1`, `8742` |
 | `admins` | adresses e-mail des administrateurs | `[]` |
 | `inscription` | `libre`, ou toute autre valeur pour la fermer (seuls les `admins` peuvent alors créer un compte) | `libre` |
-| `budget_mensuel_usd`, `budget_compte_usd` | budgets Modal du mois (global, par compte) | `25`, `2` |
+| `budget_mensuel_usd`, `budget_compte_usd` | budgets Modal du mois (global, par compte ; `0` : sans limite par compte) | `25`, `0` |
 | `taille_max_mo`, `duree_max_s` | limites des fichiers envoyés | `300`, `600` |
 | `donnees`, `depot`, `python` | dossier des données, dépôt Voix-là, Python qui lance `doubler.py` | |
 | `[smtp]` | `hote`, `port` (587 ou 465), `utilisateur`, `mot_de_passe`, `expediteur` | |

@@ -7,6 +7,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.28.0] - 2026-11-29
+
+### Modifié
+
+- Site web : plus de limite de dépense par compte pour les doublages (seul le plafond global du
+  mois reste) ; `budget_compte_usd = 0` ou absent : sans limite. L'admin peut toujours fixer un
+  budget propre à un compte. Le tableau affiche alors la dépense du mois, sans jauge.
+
 ## [0.27.0] - 2026-11-29
 
 ### Modifié
@@ -994,7 +1002,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.27.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/mawena/Voix-la/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/mawena/Voix-la/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/mawena/Voix-la/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/mawena/Voix-la/compare/v0.26.0...v0.26.1

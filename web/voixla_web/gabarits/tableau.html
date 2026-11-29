@@ -75,7 +75,7 @@
       <td class="masque-mobile">{{ d.voix }}</td>
       <td><span class="etat {{ d.etat }}">{{ etats.get(d.etat, d.etat) }}</span>
         <br><small class="doux info">{% if d.etat == 'en_file' and positions[d.id] %}rang {{ positions[d.id] }} dans la file{% elif d.message %}{{ d.message }}{% endif %}</small>
-        {% if durees[d.id] is not none %}<details class="temps"><summary><span class="duree">{{ durees[d.id]|duree }}</span>{% if d.etat == 'en_cours' %} écoulées{% endif %}</summary>
+        {% if durees[d.id] is not none %}<details class="temps"><summary><span class="duree">{{ durees[d.id]|duree }}</span>{% if d.etat == 'en_cours' %} écoulées{% endif %}{% if restes is defined and restes[d.id] is not none %} · <span class="reste">{% if restes[d.id] > 30 %}≈ {{ restes[d.id]|duree }} restantes{% else %}bientôt fini{% endif %}</span>{% endif %}</summary>
           {% if etapes[d.id] %}<ol>{% for e in etapes[d.id] %}<li><span>{{ e.nom|etape }}</span><span>{% if e.fin is none and d.etat == 'en_cours' %}en cours, {% endif %}{{ e.duree_s|duree }}</span></li>{% endfor %}</ol>
           {% else %}<small class="doux">Détail des étapes indisponible pour ce doublage.</small>{% endif %}</details>{% endif %}</td>
       <td class="masque-mobile cout">{{ (d.cout_usd if d.cout_usd is not none else d.cout_estime_usd)|dollars }}</td>
@@ -189,6 +189,8 @@
         info.textContent = e.etat === 'en_file' && e.position ? 'rang ' + e.position + ' dans la file' : (e.message || '');
         const duree = l.querySelector('.duree');
         if (duree && e.duree_s != null) duree.textContent = lisible(e.duree_s);
+        const reste = l.querySelector('.reste');
+        if (reste && e.reste_s != null) reste.textContent = e.reste_s > 30 ? '≈ ' + lisible(e.reste_s) + ' restantes' : 'bientôt fini';
         if (e.etape) info.textContent = e.etape + ' (' + lisible(e.etape_s) + ')' + (e.message ? ' — ' + e.message : '');
       } catch (_) {}
     }

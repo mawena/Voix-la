@@ -203,3 +203,29 @@ def test_envoi_annule_et_jeton_invalide(env):
     assert cl.delete(f'/envois/{j}', headers=h).json() == {'ok': True}
     assert cl.get(f'/envois/{j}', headers=h).status_code == 404
     assert cl.get('/envois/..%2F..', headers=h).status_code == 404
+
+
+def test_budget_sans_limite_par_compte(env):
+    cl, app, courriels = env
+    cl.get(f'/valider/{inscrire(cl, courriels)}')
+    base, travaux, conf = app.state.base, app.state.travaux, app.state.conf
+    cid = base.un("SELECT id FROM comptes WHERE email = 'a@ex.fr'")['id']
+    # par défaut : seul le plafond global compte
+    assert conf.budget_compte_usd is None and travaux.plafond_compte(cid) is None
+    assert travaux.budget_restant(cid) == conf.budget_mensuel_usd
+    cl.cookies.clear()
+    cl.post('/connexion', data={'email': 'a@ex.fr', 'mot_de_passe': 'motdepasse-long', 'csrf': csrf(cl)})
+    assert 'utilisés ce mois' in cl.get('/tableau').text
+    # un budget propre au compte reste possible
+    base.modifier_compte(cid, budget_usd=1.5)
+    assert travaux.budget_restant(cid) == 1.5
+    assert 'restants ce mois' in cl.get('/tableau').text
+
+
+def test_config_budget_compte_zero(tmp_path):
+    from voixla_web.config import charger
+    f = tmp_path / 'c.toml'
+    f.write_text(f'donnees = "{tmp_path}"\nsecret_session = "{"x" * 40}"\nbudget_compte_usd = 0\n')
+    assert charger(f).budget_compte_usd is None
+    f.write_text(f'donnees = "{tmp_path}"\nsecret_session = "{"x" * 40}"\nbudget_compte_usd = 3.0\n')
+    assert charger(f).budget_compte_usd == 3.0

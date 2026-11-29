@@ -1,3 +1,10 @@
+voix-la (0.28.0) unstable; urgency=medium
+
+  * Site web : plus de limite de dépense par compte pour les doublages
+    (seul le plafond global du mois reste).
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 29 Nov 2026 09:09:51 +0100
+
 voix-la (0.27.0) unstable; urgency=medium
 
   * Assistant web repensé pour des adultes : présentation sobre, vouvoiement,

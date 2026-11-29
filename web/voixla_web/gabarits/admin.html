@@ -23,7 +23,7 @@
       <td class="titre">{{ c.email }}<span class="badges">{% if c.admin %}<span class="etat">admin</span>{% endif %}{% if c.bloque %}<span class="etat erreur">bloqué</span>{% endif %}{% if not c.email_valide %}<span class="etat annule">non confirmé</span>{% endif %}</span>
         <br><small class="doux">{{ c.nom }} · inscrit le {{ c.cree_le|date }}{% if c.vu_le %} · vu le {{ c.vu_le|date }}{% endif %} · {{ c.n }} doublage(s)</small></td>
       <td class="masque-mobile">{% if c.mot_de_passe %}mot de passe {% endif %}{% if c.google %}Google {% endif %}{% if c.portier %}Portier{% endif %}</td>
-      <td class="cout">{{ depenses[c.id]|dollars }} / {{ (c.budget_usd if c.budget_usd is not none else budget_compte)|dollars }}</td>
+      <td class="cout">{% set plafond = c.budget_usd if c.budget_usd is not none else budget_compte %}{{ depenses[c.id]|dollars }} / {{ plafond|dollars if plafond is not none else 'sans limite' }}</td>
       <td><div class="admin-actions">
         <form class="ligne" method="post" action="/admin/comptes/{{ c.id }}">
           <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -36,7 +36,7 @@
         </form>
         <form class="ligne budget-ligne" method="post" action="/admin/comptes/{{ c.id }}">
           <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="budget">
-          <input name="budget" type="text" inputmode="decimal" size="5" placeholder="{{ budget_compte }}" value="{{ c.budget_usd if c.budget_usd is not none else '' }}" aria-label="Budget mensuel en dollars">
+          <input name="budget" type="text" inputmode="decimal" size="5" placeholder="{{ budget_compte if budget_compte is not none else '∞' }}" value="{{ c.budget_usd if c.budget_usd is not none else '' }}" aria-label="Budget mensuel en dollars">
           <button class="second petit">Budget</button>
         </form>
       </div></td>

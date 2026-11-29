@@ -110,9 +110,25 @@
   {% for v in voix %}
     <tr><td>{{ v.nom }}</td>
       <td><span class="etat {{ v.etat }}">{{ etats.get(v.etat, v.etat) }}</span>{% if v.message %}<br><small class="doux">{{ v.message }}</small>{% endif %}</td>
-      <td><form class="ligne" method="post" action="/voix/{{ v.id }}/supprimer" onsubmit="return confirm('Supprimer la voix {{ v.nom }} ?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger petit icone" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></form></td></tr>
+      <td class="actions-voix">{% if v.etat == 'prete' %}<button type="button" class="second petit icone ecouter-voix" data-src="/voix/{{ v.id }}/reference" title="Écouter l'enregistrement" aria-label="Écouter l'enregistrement de {{ v.nom }}">▶</button>{% endif %}<form class="ligne" method="post" action="/voix/{{ v.id }}/supprimer" onsubmit="return confirm('Supprimer la voix {{ v.nom }} ?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger petit icone" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></form></td></tr>
   {% endfor %}
   </tbody></table>
+  <audio id="ecoute-voix" preload="none" hidden></audio>
+  <script>
+  (function () {
+    const lecteur = document.getElementById('ecoute-voix');
+    let actif = null;
+    const remettre = () => { if (actif) { actif.textContent = '▶'; actif = null; } };
+    lecteur.addEventListener('ended', remettre);
+    document.querySelectorAll('.ecouter-voix').forEach(b => b.addEventListener('click', () => {
+      const meme = actif === b;
+      lecteur.pause(); remettre();
+      if (meme) return;
+      lecteur.src = b.dataset.src;
+      lecteur.play().then(() => { actif = b; b.textContent = '❚❚'; }).catch(() => { b.textContent = '✕'; });
+    }));
+  })();
+  </script>
   {% endif %}
   <a class="bouton plein" href="/voix/nouvelle" style="padding:1.1rem 1.2rem;font-size:1.2rem">🎤 Ajouter ma voix pas à pas</a>
   <details style="margin-top:1rem">

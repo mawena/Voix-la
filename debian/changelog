@@ -1,3 +1,9 @@
+voix-la (0.31.0) unstable; urgency=medium
+
+  * Site : écoute de l'enregistrement de référence d'une voix.
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 29 Nov 2026 14:07:16 +0100
+
 voix-la (0.30.0) unstable; urgency=medium
 
   * Site et API : estimation du temps restant d'un doublage en file ou en

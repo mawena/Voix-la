@@ -40,12 +40,12 @@ def test_chansons_json(env):
     cl, _, _ = env
     chansons = cl.get('/assistant/chansons.json').json()['chansons']
     assert len(chansons) >= 6
-    assert 'joyeux-anniversaire' not in {c['id'] for c in chansons}
+    assert {'frere-jacques', 'joyeux-anniversaire'} <= {c['id'] for c in chansons}
     for c in chansons:
         assert c['id'] and c['titre'] and c['emoji'] and c['tempo'] > 0 and c['lignes']
         for ligne in c['lignes']:
             assert len(ligne['notes']) == len(ligne['syllabes'])
-            assert all(60 <= h <= 74 and d > 0 for h, d in ligne['notes'])
+            assert all(57 <= h <= 74 and d > 0 for h, d in ligne['notes'])
 
 
 def test_envoi_assistant(env):

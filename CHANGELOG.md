@@ -7,6 +7,20 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.27.0] - 2026-11-29
+
+### Modifié
+
+- Assistant web « Ajouter une voix » repensé pour des adultes : présentation sobre (carte, barre
+  d'étapes, boutons nets), vouvoiement, plus de mascotte ni de confettis, et plus de consignes
+  lues à voix haute (seul le bouton « Écouter un exemple » fait parler le navigateur). Phrases à
+  lire plus naturelles et airs connus pour tous les âges (Au clair de la lune, Frère Jacques,
+  Ah ! vous dirai-je maman, Sur le pont d'Avignon, Joyeux anniversaire, Alouette).
+
+### Corrigé
+
+- Site sur mobile : l'en-tête ne s'étire plus quand la page est courte.
+
 ## [0.26.2] - 2026-11-29
 
 ### Corrigé
@@ -980,7 +994,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.26.2...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/mawena/Voix-la/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/mawena/Voix-la/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/mawena/Voix-la/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/mawena/Voix-la/compare/v0.25.0...v0.26.0

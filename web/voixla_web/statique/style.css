@@ -271,7 +271,7 @@ td.cout{font-variant-numeric:tabular-nums;white-space:nowrap}
   .vitrine .ondes{display:none}
   .accroche{font-size:1.65rem}
   .formulaire{padding-top:1.8rem}
-  .appli{grid-template-columns:1fr}
+  .appli{grid-template-columns:1fr;align-content:start}
   .cote{position:sticky;z-index:10;height:auto;flex-direction:row;align-items:center;gap:.6rem;padding:.65rem var(--marge);border-right:0;border-bottom:1px solid var(--ligne);flex-wrap:wrap;
     background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   .cote .marque{padding:0}

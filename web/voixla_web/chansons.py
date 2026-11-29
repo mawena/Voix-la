@@ -1,7 +1,8 @@
-"""Comptines du domaine public chantées par l'assistant de création de voix.
+"""Chansons du domaine public chantées par l'assistant de création de voix.
 
-Premier couplet (et refrain) seulement, dans une tessiture d'enfant (do4 = 60 à ré5 = 74).
-Mélodies relevées sur les partitions de Wikipédia et sur interface/voixla/seance_chansons.py.
+Des airs connus de tous les adultes francophones, premier couplet (ou refrain) seulement, dans une
+tessiture adulte moyenne : la3 = 57 à ré5 = 74 (ici do4 = 60). L'interface propose déjà une
+transposition de ±5 et ±12 demi-tons pour les voix plus graves ou plus aiguës.
 
 Chaque ligne s'écrit « note durée, note durée, … » (durée en temps, la noire = 1, « ½ » accepté)
 et ses syllabes séparées par « / » ; une syllabe par note.
@@ -60,14 +61,18 @@ _JACQUES = [('do4 1, ré4 1, mi4 1, do4 1', 'Frè/re/ Jac/ques,'),
 _MAMAN_A = 'do4 1, do4 1, sol4 1, sol4 1, la4 1, la4 1, sol4 2, fa4 1, fa4 1, mi4 1, mi4 1, ré4 1, ré4 1, do4 2'
 _MAMAN_B = 'sol4 1, sol4 1, fa4 1, fa4 1, mi4 1, mi4 1, mi4 1, ré4 1'
 
-# Une souris verte (en sol).
-_SOURIS_A = 'sol4 ½, sol4 ½, sol4 ½, la4 ½, sol4 1, ré4 1'
-_SOURIS_B = 'do5 ½, si4 ½, la4 ½, si4 ½, do5 ½, si4 ½, la4 1'
-
 # Sur le pont d'Avignon, refrain (en fa).
 _AVIGNON_1 = ('fa4 ½, fa4 ½, fa4 1, sol4 ½, sol4 ½, sol4 1, la4 ½, sib4 ½, '
               'do5 ½, fa4 ½, mi4 ½, fa4 ½, sol4 ½, do4 ½')
 _AVIGNON_2 = 'fa4 ½, fa4 ½, fa4 1, sol4 ½, sol4 ½, sol4 1, la4 ½, sib4 ½, do5 ½, fa4 ½, sol4 ½, mi4 ½, fa4 2'
+
+# Joyeux anniversaire (air de « Good Morning to All », 1893), à 3 temps, en fa.
+_ANNIV_A = 'do4 0.75, do4 0.25, ré4 1, do4 1, fa4 1, mi4 2'
+_ANNIV_B = 'do4 0.75, do4 0.25, ré4 1, do4 1, sol4 1, fa4 2'
+
+# Alouette, refrain (en fa).
+_ALOUETTE_A = 'fa4 1, sol4 ½, la4 ½, la4 1, sol4 ½, fa4 ½, sol4 ½, la4 ½, fa4 1, do4 1'
+_ALOUETTE_B = 'fa4 1, sol4 ½, la4 ½, la4 1, sol4 ½, fa4 ½, sol4 ½, la4 ½, fa4 2'
 
 CHANSONS = [
     _chanson('au-clair-de-la-lune', 'Au clair de la lune', '🌙', 96, [
@@ -84,26 +89,19 @@ CHANSONS = [
         (_MAMAN_B, 'Com/me u/ne/ gran/de/ per/son/ne.'),
         (_MAMAN_A, 'Moi,/ je/ dis/ que/ les/ bon/bons/ Va/lent/ mieux/ que/ la/ rai/son.'),
     ]),
-    _chanson('une-souris-verte', 'Une souris verte', '🐭', 78, [
-        (_SOURIS_A, 'U/ne/ sou/ris/ ver/te'),
-        (_SOURIS_A, 'Qui/ cou/rait/ dans/ l\'her/be,'),
-        (_SOURIS_B, 'Je/ l\'at/tra/pe/ par/ la/ queue,'),
-        (_SOURIS_B, 'Je/ la/ mon/tre à/ ces/ mes/sieurs.'),
-        (_SOURIS_A, 'Ces/ mes/sieurs/ me/ di/sent :'),
-        (_SOURIS_A, 'Trem/pez-/la/ dans/ l\'hui/le,'),
-        ('sol4 ½, sol4 ½, sol4 ½, sol4 ½, la4 1', 'Trem/pez-/la/ dans/ l\'eau,'),
-        ('sol4 ½, sol4 ½, la4 ½, sol4 ½, la4 ½, ré5 ½, sol4 1, ré5 1, sol4 2',
-         'Ça/ fe/ra/ un/ es/car/got/ tout/ chaud.'),
-    ]),
-    _chanson('sur-le-pont-d-avignon', 'Sur le pont d\'Avignon', '🌉', 120, [
+    _chanson('sur-le-pont-d-avignon', 'Sur le pont d\'Avignon', '🌸', 120, [
         (_AVIGNON_1, 'Sur/ le/ pont/ d\'A/vi/gnon,/ on/ y/ dan/se,/ on/ y/ dan/se,'),
         (_AVIGNON_2, 'Sur/ le/ pont/ d\'A/vi/gnon,/ on/ y/ dan/se/ tous/ en/ rond.'),
     ]),
-    _chanson('fais-dodo', 'Fais dodo, Colas', '😴', 80, [
-        ('fa#4 1, mi4 ½, ré4 1, ré4 ½, mi4 ½, ré4 ½, mi4 ½, fa#4 1, ré4 ½',
-         'Fais/ do/do,/ Co/las,/ mon/ p\'tit/ frè/re,'),
-        ('fa#4 1, mi4 ½, ré4 1, ré4 ½, mi4 ½, fa#4 ½, mi4 ½, ré4 2',
-         'Fais/ do/do,/ t\'au/ras/ du/ lo/lo.'),
+    _chanson('joyeux-anniversaire', 'Joyeux anniversaire', '🎂', 100, [
+        (_ANNIV_A, 'Jo/yeux/ an/ni/ver/saire,'),
+        (_ANNIV_B, 'Jo/yeux/ an/ni/ver/saire,'),
+        ('do4 0.75, do4 0.25, do5 1, la4 1, fa4 1, mi4 1, ré4 2', 'Jo/yeux/ an/ni/ver/sai/re,'),
+        ('sib4 0.75, sib4 0.25, la4 1, fa4 1, sol4 1, fa4 2', 'Jo/yeux/ an/ni/ver/saire !'),
+    ]),
+    _chanson('alouette', 'Alouette', '🎵', 112, [
+        (_ALOUETTE_A, 'A/lou/et/te,/ gen/til/l\'a/lou/et/te,'),
+        (_ALOUETTE_B, 'A/lou/et/te,/ je/ te/ plu/me/rai.'),
     ]),
 ]
 

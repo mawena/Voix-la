@@ -1,3 +1,10 @@
+voix-la (0.28.3) unstable; urgency=medium
+
+  * Correctif : l'envoi des vidéos devenait de plus en plus lent ; les envois
+    en cours sont gardés sur le disque local, plus sur le stockage rclone.
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 29 Nov 2026 11:00:00 +0100
+
 voix-la (0.28.2) unstable; urgency=medium
 
   * Correctif : le téléchargement d'un doublage fini répondait « Introuvable »

@@ -225,7 +225,7 @@ def preparer_jeu(retenues, dossier, reprise=None, compte_jeu='compte/jeu'):
         taille += sortie.stat().st_size
     if reprise:
         (dossier / 'reprise').mkdir()
-        shutil.copy2(reprise, dossier / 'reprise' / Path(reprise).name)
+        shutil.copyfile(reprise, dossier / 'reprise' / Path(reprise).name)
         taille += Path(reprise).stat().st_size
     with open(dossier / 'dataset-metadata.json', 'w') as f:
         json.dump({'title': compte_jeu.split('/')[1], 'id': compte_jeu, 'licenses': [{'name': 'unknown'}]}, f)
@@ -295,7 +295,7 @@ def ranger_retour(nom, retour, bilan_donnees=None):
                      (retour / 'rapport.json', 'rapport.json')):
         if src.exists():
             tmp = d / (dst + '.tmp')
-            shutil.copy2(src, tmp)
+            shutil.copyfile(src, tmp)
             os.replace(tmp, d / dst)
     reprise = d / 'reprise'
     shutil.rmtree(reprise, ignore_errors=True)

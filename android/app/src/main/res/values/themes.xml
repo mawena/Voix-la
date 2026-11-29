@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fond">#F5F4FA</color>
+    <color name="fond_icone">#0D0E1B</color>
+    <style name="Theme.Voixla" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:colorAccent">#6A3AD0</item>
+    </style>
+</resources>

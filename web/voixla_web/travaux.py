@@ -3,6 +3,7 @@
 Coût compté prudemment : durée de l'étape « kaggle » (calcul sur Modal) x prix horaire de la carte la plus chère
 de la liste par défaut (B200, 6,25 $/h). Les budgets (global et par compte) sont vérifiés avant chaque lancement.
 """
+import datetime
 import json
 import os
 import queue
@@ -23,6 +24,7 @@ class Travaux:
         self.actuel = None   # (sorte, id, Popen)
         self.verrou = threading.Lock()
         # un redémarrage interrompt les travaux en cours : on les remet en file
+        base.faire("DELETE FROM etapes WHERE doublage IN (SELECT id FROM doublages WHERE etat = 'en_cours')")
         base.faire("UPDATE doublages SET etat = 'en_file', debut = NULL WHERE etat = 'en_cours'")
         base.faire("UPDATE voix SET etat = 'en_file' WHERE etat = 'en_cours'")
         for v in base.tous("SELECT id FROM voix WHERE etat = 'en_file' ORDER BY id"):
@@ -186,6 +188,7 @@ class Travaux:
             if t == 'etape':
                 txt = e.get('etape', '') + (f" : {e['message']}" if e.get('message') else '')
                 self.base.faire('UPDATE doublages SET message = ? WHERE id = ?', txt[:300], did)
+                self._etape(did, e)
                 if e.get('etape') == 'kaggle' and e.get('etat') in ('fin', 'erreur') and e.get('duree_s'):
                     cout = round(e['duree_s'] / 3600 * PRIX_MAX_USD_H, 2)
                     self.base.faire('UPDATE doublages SET cout_usd = COALESCE(cout_usd, 0) + ? WHERE id = ?', cout, did)
@@ -201,6 +204,25 @@ class Travaux:
             elif t == 'erreur':
                 self.base.faire('UPDATE doublages SET message = ? WHERE id = ?', str(e.get('message'))[:500], did)
         return lu
+
+    def _etape(self, did, e):
+        """Note le début et la fin de chaque étape (temps pris, affiché sur le site et dans l'appli)."""
+        nom, etat = e.get('etape') or '', e.get('etat')
+        try:
+            quand = datetime.datetime.fromisoformat(e['t']).timestamp()
+        except (KeyError, TypeError, ValueError):
+            quand = time.time()
+        if not nom:
+            return
+        if etat == 'debut':
+            self.base.faire('INSERT INTO etapes VALUES (?, ?, ?, NULL)', did, nom, quand)
+        elif etat in ('fin', 'erreur'):
+            r = self.base.un('SELECT rowid FROM etapes WHERE doublage = ? AND nom = ? AND fin IS NULL '
+                             'ORDER BY rowid DESC LIMIT 1', did, nom)
+            if r:
+                self.base.faire('UPDATE etapes SET fin = ? WHERE rowid = ?', quand, r['rowid'])
+            elif e.get('duree_s'):
+                self.base.faire('INSERT INTO etapes VALUES (?, ?, ?, ?)', did, nom, quand - e['duree_s'], quand)
 
     def _compte(self, did):
         return self.base.un('SELECT compte FROM doublages WHERE id = ?', did)['compte']

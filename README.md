@@ -42,6 +42,7 @@ l'extraction du son, le mixage et la remise sur la vidéo.
 - [Affiner sa voix](#affiner-sa-voix)
 - [Interface graphique (en cours)](#interface-graphique-en-cours)
 - [Service web (voix-la.mawena.cloud)](#service-web-voix-lamawenacloud)
+- [Appli Android](#appli-android)
 - [Modes : chant, parole, duo, rap](#modes--chant-parole-duo-rap)
 - [Temps de traitement](#temps-de-traitement)
 - [Limites connues](#limites-connues)
@@ -1040,6 +1041,30 @@ envoyer des vidéos ou des sons à doubler ; le calcul tourne sur Modal, le site
 - **Coûts** : chaque doublage est compté (durée du calcul Modal x 6,25 $/h, prix de la carte la plus chère) ; budget
   global de 25 $ par mois ; pas de limite par compte par défaut (l'admin peut en fixer une à un compte). Un doublage qui dépasserait le budget est refusé.
 - **Administration** (adresses de `admins`) : liste des comptes, blocage, budget propre à un compte.
+- **Suivi d'un doublage** (`/doublages/<id>`) : étapes en direct avec le temps pris par chacune, journal
+  dépliable, lecteur (doublage, beat seul, voix seule, voix d'origine à la même position), paroles synchronisées,
+  pistes séparées à télécharger, commandes depuis l'écran verrouillé, et « Relancer » pour un doublage en erreur
+  ou annulé dont la vidéo d'origine est encore là.
+- **API de l'appli** (`/api/v1/…`, jeton `Authorization: Bearer`) : décrite dans [`docs/api.md`](docs/api.md).
+
+## Appli Android
+
+Dossier `android/` (Kotlin, Jetpack Compose, `com.mawena.voixla`, Android 8 et plus). L'APK se télécharge sur
+**https://voix-la.mawena.cloud/android** (lien en bas de la page d'accueil) et à chaque release GitHub.
+
+- Connexion par e-mail, Google ou Portier (onglet personnalisé, retour par `voixla://connexion`), jeton chiffré.
+- Tableau des doublages relevé toutes les 5 s, tirer pour rafraîchir ; détail, lecture, téléchargement, partage,
+  annulation, suppression.
+- Nouveau doublage : choix d'une vidéo (ou partage depuis une autre appli), envoi par morceaux avec reprise.
+- Nouvelle voix enregistrée au micro ; notification quand un doublage est fini (toutes les 15 min).
+
+Construction (sur Modal, jamais sur le poste) puis signature avec la clé de `~/.config/voix-la/android.jks` :
+
+```bash
+~/.local/opt/modal/bin/python3 android/construire_modal.py   # → android/sortie/voix-la-<version>-non-signe.apk
+```
+
+Publication : copier l'APK signé dans `~/.local/share/voix-la-web/android/voix-la.apk`.
 
 ### Installation sur le serveur
 

@@ -7,6 +7,21 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.29.0] - 2026-11-29
+
+### Ajouté
+
+- Appli Android (`android/`, Kotlin et Jetpack Compose) : connexion par e-mail, Google ou Portier, tableau
+  des doublages en direct, nouveau doublage par envoi en morceaux (et par partage depuis une autre appli),
+  nouvelle voix au micro, lecture, téléchargement, partage, notifications. APK sur
+  https://voix-la.mawena.cloud/android.
+- Site : API `/api/v1` pour l'appli, avec des jetons Bearer révocables (`docs/api.md`).
+- Site : page de suivi d'un doublage, avec les étapes en direct et le temps pris par chacune, le journal, un lecteur
+  qui passe du doublage au beat seul, à la voix seule ou à la voix d'origine sans perdre la position,
+  les paroles synchronisées et les pistes séparées à télécharger.
+- Site : temps pris par chaque doublage dans le tableau ; commandes du lecteur sur l'écran verrouillé.
+- Site : « Relancer » un doublage en erreur ou annulé dont la vidéo d'origine est encore là.
+
 ## [0.28.3] - 2026-11-29
 
 ### Corrigé
@@ -1024,7 +1039,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.3...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/mawena/Voix-la/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/mawena/Voix-la/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/mawena/Voix-la/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/mawena/Voix-la/compare/v0.28.0...v0.28.1

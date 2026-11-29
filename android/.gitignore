@@ -1,0 +1,8 @@
+# Produits de la construction et fichiers locaux
+sortie/
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+.kotlin/

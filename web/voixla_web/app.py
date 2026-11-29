@@ -338,7 +338,9 @@ def creer(conf=None):
         return f'« {titre} » est dans la file.'
 
     def _dossier_envois(c):
-        d = travaux.dossier_compte(c['id']) / 'envois'
+        # sur le disque local : le dossier des comptes peut être un stockage rclone, où chaque ajout
+        # d'un morceau retélécharge et renvoie tout le fichier (envoi de plus en plus lent)
+        d = conf.donnees / 'envois' / str(c['id'])
         d.mkdir(parents=True, exist_ok=True)
         return d
 
@@ -617,6 +619,7 @@ def creer(conf=None):
                 travaux.annuler(d['id'])
             base.faire('DELETE FROM comptes WHERE id = ?', cid)
             shutil.rmtree(conf.donnees / 'comptes' / str(cid), ignore_errors=True)
+            shutil.rmtree(conf.donnees / 'envois' / str(cid), ignore_errors=True)
         return aller('/admin')
 
     return app

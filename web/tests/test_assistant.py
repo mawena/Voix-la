@@ -58,7 +58,7 @@ def test_envoi_assistant(env):
     enr = app.state.travaux.dossier_compte(v['compte']) / 'enregistrements' / f"{v['id']}.wav"
     with wave.open(str(enr)) as w:  # les deux prises de parole mises bout à bout
         assert w.getnchannels() == 1 and abs(w.getnframes() / w.getframerate() - 1.5) < 0.1
-    assert not list((enr.parent.parent / 'envois').iterdir())
+    assert not list((app.state.travaux.conf.donnees / 'envois' / str(v['compte'])).iterdir())   # envois sur le disque local
 
 
 def test_envoi_assistant_refus(env):

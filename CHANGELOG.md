@@ -7,6 +7,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.28.2] - 2026-11-29
+
+### Corrigé
+
+- Site : le téléchargement d'un doublage fini répondait « Introuvable » quand le dossier des
+  comptes est un lien (stockage rclone) : le chemin du résultat est maintenant calculé sur les
+  chemins réels.
+
 ## [0.28.1] - 2026-11-29
 
 ### Corrigé
@@ -1008,7 +1016,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.1...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.2...HEAD
+[0.28.2]: https://github.com/mawena/Voix-la/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/mawena/Voix-la/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/mawena/Voix-la/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/mawena/Voix-la/compare/v0.26.2...v0.27.0

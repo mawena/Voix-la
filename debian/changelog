@@ -1,3 +1,9 @@
+voix-la (0.26.0) unstable; urgency=medium
+
+  * Service web : assistant pas à pas pour ajouter sa voix (comptines, karaoké).
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 29 Nov 2026 12:00:00 +0100
+
 voix-la (0.25.0) unstable; urgency=medium
 
   * Service web : nouveau design de tout le site.

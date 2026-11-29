@@ -7,6 +7,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.26.1] - 2026-11-29
+
+### Corrigé
+- Assistant web : le test du micro n'entendait pas l'enfant. L'analyse du son est reliée à la sortie (sinon Safari
+  la laisse muette), le contexte audio est relancé après l'ouverture du micro, le seuil est abaissé (volume
+  automatique coupé) et la voix du navigateur ne bloque plus l'écoute plus de 4 s. Jauge en échelle logarithmique.
+
 ## [0.26.0] - 2026-11-29
 
 ### Ajouté
@@ -964,7 +971,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.26.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.26.1...HEAD
+[0.26.1]: https://github.com/mawena/Voix-la/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/mawena/Voix-la/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/mawena/Voix-la/compare/v0.24.2...v0.25.0
 [0.21.1]: https://github.com/mawena/Voix-la/compare/v0.21.0...v0.21.1

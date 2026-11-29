@@ -1027,9 +1027,9 @@ envoyer des vidéos ou des sons à doubler ; le calcul tourne sur Modal, le site
 - **Comptes** : inscription libre par e-mail et mot de passe (adresse à valider par un lien), connexion par Google
   ou par Portier (`portier.mawena.cloud`), mot de passe oublié. Mots de passe hachés par scrypt, formulaires protégés
   contre le CSRF, OpenID Connect avec PKCE.
-- **Ajouter sa voix pas à pas** (`/voix/nouvelle`) : un assistant ludique qu'un enfant peut suivre seul (consignes
-  lues à voix haute, gros boutons) : test du micro, petites phrases à répéter, karaoké sur des comptines connues du
-  domaine public, puis envoi. Les prises chantées sont gardées dans `voix/<nom>/chant/` pour `affiner`. L'ancien
+- **Ajouter sa voix pas à pas** (`/voix/nouvelle`) : un assistant sobre, une étape à la fois : test du
+  micro, quelques phrases à lire, airs connus du domaine public à chanter sur la musique (paroles qui défilent),
+  puis envoi. Les prises chantées sont gardées dans `voix/<nom>/chant/` pour `affiner`. L'ancien
   envoi d'un fichier reste sur le tableau de bord (« Envoyer un fichier »).
 - **Doublages** : envoi d'un fichier (300 Mo et 10 min au plus), file d'attente (un seul calcul à la fois), suivi de
   l'étape, résultat à télécharger, annulation. Chaque compte a ses propres voix.

@@ -187,3 +187,5 @@
   #ast .ast-confettis{display:none}
   #ast .ast-fusee{transition:none}
 }
+#ast .ast-visage.touche{cursor:pointer;animation:ast-touche 1s ease-in-out infinite;filter:drop-shadow(0 0 .6rem #ffb300)}
+@keyframes ast-touche{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}

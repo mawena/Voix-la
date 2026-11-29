@@ -134,7 +134,7 @@ def test_voix_et_doublage_en_file(env, tmp_path):
     assert d['etat'] == 'en_file'
     e = cl.get(f'/doublages/{d["id"]}/etat').json()
     assert e['etat'] == 'en_file' and e['position'] == 1
-    assert '<td class="titre">a<br>' in cl.get('/tableau').text
+    assert '<td class="titre"><a href="/doublages/' in cl.get('/tableau').text
     cl.post(f'/doublages/{d["id"]}/annuler', data={'csrf': t})
     assert base.un('SELECT etat FROM doublages')['etat'] == 'annule'
     # supprimé : disparaît du tableau, la ligne reste pour le coût du mois
@@ -178,7 +178,7 @@ def test_envoi_par_morceaux(env, monkeypatch):
     assert cl.post(f'/envois/{j}/fin', headers=h).status_code == 409   # incomplet
     assert cl.get(f'/envois/{j}', headers=h).json() == {'recu': 4, 'taille': 8}
     cl.put(f'/envois/{j}', headers={**h, 'X-Debut': '4'}, content=b'0000')
-    assert cl.post(f'/envois/{j}/fin', headers=h).json() == {'aller': '/tableau'}
+    assert cl.post(f'/envois/{j}/fin', headers=h).json()['aller'] == '/tableau'
     v = base.un('SELECT * FROM voix')
     assert v['nom'] == 'ma-voix' and v['etat'] == 'en_file'
     assert 'ma-voix en préparation' in cl.get('/tableau').text

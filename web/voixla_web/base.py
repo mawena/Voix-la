@@ -54,6 +54,20 @@ CREATE TABLE IF NOT EXISTS doublages (
     supprime_le REAL                -- supprimé par l'utilisateur : caché, mais compté dans le mois
 );
 CREATE INDEX IF NOT EXISTS doublages_compte ON doublages(compte);
+CREATE TABLE IF NOT EXISTS jetons_api (    -- connexion de l'appli Android (Authorization: Bearer)
+    empreinte TEXT PRIMARY KEY,
+    compte INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+    appareil TEXT,
+    cree_le REAL NOT NULL,
+    vu_le REAL
+);
+CREATE TABLE IF NOT EXISTS etapes (        -- temps pris par chaque étape d'un doublage
+    doublage INTEGER NOT NULL REFERENCES doublages(id) ON DELETE CASCADE,
+    nom TEXT NOT NULL,
+    debut REAL NOT NULL,
+    fin REAL
+);
+CREATE INDEX IF NOT EXISTS etapes_doublage ON etapes(doublage);
 """
 
 
@@ -119,6 +133,23 @@ class Base:
                 return None
             cx.execute('DELETE FROM jetons WHERE empreinte = ?', (_h(jeton),))
             return r['compte'] if r['expire'] > time.time() else None
+
+    # --- Jetons de l'appli (durables, révocables) ---
+    def nouveau_jeton_api(self, compte, appareil=''):
+        jeton = secrets.token_urlsafe(32)
+        self.faire('INSERT INTO jetons_api VALUES (?, ?, ?, ?, ?)', _h(jeton), compte, str(appareil or '')[:60],
+                   time.time(), time.time())
+        return jeton
+
+    def compte_par_jeton_api(self, jeton):
+        r = self.un('SELECT compte FROM jetons_api WHERE empreinte = ?', _h(jeton))
+        if not r:
+            return None
+        self.faire('UPDATE jetons_api SET vu_le = ? WHERE empreinte = ?', time.time(), _h(jeton))
+        return self.compte(r['compte'])
+
+    def revoquer_jeton_api(self, jeton):
+        self.faire('DELETE FROM jetons_api WHERE empreinte = ?', _h(jeton))
 
     # --- Coûts ---
     def depense_du_mois(self, compte=None):

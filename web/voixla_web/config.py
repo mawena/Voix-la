@@ -37,7 +37,7 @@ class Config:
     admins: list = field(default_factory=list)
     inscription: str = 'libre'   # libre | fermee
     budget_mensuel_usd: float = 25.0   # tous comptes confondus (crédit Modal : 30 $ par mois)
-    budget_compte_usd: float = 2.0   # par compte et par mois (sauf réglage propre au compte)
+    budget_compte_usd: float | None = None   # par compte et par mois ; None ou 0 : pas de limite (sauf réglage propre au compte)
     taille_max_mo: int = 300
     duree_max_s: int = 600   # durée maximale d'une vidéo ou d'un son à doubler
     smtp: dict = field(default_factory=dict)
@@ -80,6 +80,8 @@ def charger(chemin=None):
         if cle in brut:
             setattr(c, cle, Path(brut[cle]).expanduser())
     c.url = c.url.rstrip('/')
+    if not c.budget_compte_usd or c.budget_compte_usd <= 0:
+        c.budget_compte_usd = None
     c.admins = [a.lower() for a in c.admins]
     c.smtp = dict(brut.get('smtp') or {})
     c.fournisseurs = {f.nom: f for f in (_google(brut), _portier(brut)) if f}

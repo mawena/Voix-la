@@ -195,18 +195,29 @@
       if (e.name !== 'OverconstrainedError' && e.name !== 'TypeError') throw e;
       flux = await navigator.mediaDevices.getUserMedia({audio: true});
     }
-    const c = audio();
-    if (c) {
-      const source = c.createMediaStreamSource(flux);
-      analyseur = c.createAnalyser(); analyseur.fftSize = 1024;
-      tampon = analyseur.getFloatTimeDomainData ? new Float32Array(1024) : new Uint8Array(1024);
-      source.connect(analyseur);
-      // Safari n'alimente pas un nœud qui n'aboutit pas à la sortie : on le relie par un gain nul.
-      const muet = c.createGain(); muet.gain.value = 0;
-      analyseur.connect(muet); muet.connect(c.destination);
-      if (c.state !== 'running') { try { await c.resume(); } catch (_) {} }
-    }
+    // Sur iOS, un contexte créé avant l'ouverture du micro reste muet (bascule en mode
+    // enregistrement, fréquence d'échantillonnage changée) : on le recrée maintenant.
+    await brancher(true);
     return flux;
+  }
+  // Relie le micro à l'analyseur. neuf = recréer le contexte audio.
+  async function brancher(neuf) {
+    if (neuf && ac) { try { ac.close(); } catch (_) {} ac = null; }
+    const c = audio();
+    if (!c || !flux) { analyseur = null; return; }
+    const source = c.createMediaStreamSource(flux);
+    analyseur = c.createAnalyser(); analyseur.fftSize = 1024;
+    tampon = analyseur.getFloatTimeDomainData ? new Float32Array(1024) : new Uint8Array(1024);
+    source.connect(analyseur);
+    // Safari n'alimente pas un nœud qui n'aboutit pas à la sortie : on le relie par un gain nul.
+    const muet = c.createGain(); muet.gain.value = 0;
+    analyseur.connect(muet); muet.connect(c.destination);
+    if (c.state !== 'running') { try { await c.resume(); } catch (_) {} }
+  }
+  function diagnostic() {
+    const p = flux && flux.getAudioTracks()[0];
+    return 'audio : ' + (ac ? ac.state + ', ' + ac.sampleRate + ' Hz' : 'aucun') +
+      ' · micro : ' + (p ? p.readyState + (p.muted ? ', coupé' : '') + (p.enabled ? '' : ', désactivé') : 'aucun');
   }
   function volume() {
     if (!analyseur) return 0;
@@ -277,6 +288,8 @@
   function analyser(prise, minVoix) {
     const m = prise.mesures.slice().sort((a, b) => a - b);
     if (!m.length || !prise.blob.size) return false;
+    // Analyseur aveugle (certains iPhone) : on ne peut pas juger, on garde la prise si elle a du contenu.
+    if (m[m.length - 1] === 0) return prise.blob.size > 4000;
     const fond = m[Math.floor(m.length * 0.1)], seuil = Math.max(0.006, fond * 2.5);
     const voix = prise.mesures.filter(v => v > seuil).length * 0.05;
     return voix >= minVoix && m[m.length - 1] > 0.03;
@@ -372,9 +385,26 @@
     bulle.textContent = 'Dis « Bonjour ! »';
     dire('Dis bonjour, très fort !');
     let entendu = 0, ecoule = 0, plancher = 1, lisse = 0, reussi = !suivant.disabled;
+    let muet = 0, toucher = false, essais = 0;
+    // Secours : un toucher sur le renard recrée l'écoute dans un vrai geste (iOS).
+    visage.onclick = async () => {
+      if (!toucher) return;
+      toucher = false; muet = 0; essais++;
+      visage.classList.remove('touche');
+      bulle.textContent = 'Dis « Bonjour ! »';
+      await brancher(true);
+    };
     clearInterval(miroirMinuteur);
     miroirMinuteur = setInterval(() => {
       const v = volume(); ecoule += 0.05;
+      // Rien du tout (pas même le souffle du micro) : l'écoute est coupée, pas trop faible.
+      muet = v === 0 || !ac || ac.state !== 'running' ? muet + 0.05 : 0;
+      if (!reussi && muet > 1.5 && !toucher) {
+        toucher = true; visage.classList.add('touche');
+        bulle.textContent = essais >= 2 ? 'Le micro ne m’arrive pas 😕 (' + diagnostic() + ')' : 'Touche le renard pour que je t’écoute 👆';
+        if (essais < 2) dire('Touche-moi pour que je t’écoute !', false);
+        else { reussi = true; suivant.disabled = false; dire('On continue quand même ! Appuie sur la flèche.', false); }
+      }
       plancher = Math.min(plancher * 1.003 + 0.00002, Math.max(v, 0.0005));
       lisse = lisse * 0.6 + v * 0.4;
       const n = Math.max(0, Math.min(1, (Math.log10(Math.max(lisse, 1e-4)) + 3) / 2.3)); // -60 dB → 0, ~-7 dB → 1
@@ -386,7 +416,7 @@
       if (!reussi && entendu > 0.4) {
         reussi = true; suivant.disabled = false; bulle.textContent = 'Je t’entends ! 🎉';
         carillon(); dire('Je t’entends ! Bravo ' + etat.prenom + ' ! Appuie sur la flèche.');
-      } else if (!reussi && ecoule > 9) {
+      } else if (!reussi && ecoule > 9 && !toucher && muet === 0) {
         reussi = true; suivant.disabled = false; bulle.textContent = 'Rapproche-toi du micro 🤏';
         dire('Je t’entends tout doucement. Rapproche-toi un peu du micro.');
       }

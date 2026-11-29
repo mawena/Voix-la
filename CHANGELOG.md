@@ -7,6 +7,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.28.3] - 2026-11-29
+
+### Corrigé
+
+- Site : l'envoi des vidéos devenait de plus en plus lent. Les morceaux reçus s'ajoutaient au
+  fichier sur le stockage rclone, qui retéléchargeait et renvoyait tout le fichier à chaque
+  morceau ; les envois en cours sont maintenant gardés sur le disque local.
+
 ## [0.28.2] - 2026-11-29
 
 ### Corrigé
@@ -1016,7 +1024,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.2...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.28.3...HEAD
+[0.28.3]: https://github.com/mawena/Voix-la/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/mawena/Voix-la/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/mawena/Voix-la/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/mawena/Voix-la/compare/v0.27.0...v0.28.0

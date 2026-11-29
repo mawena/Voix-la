@@ -114,7 +114,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSION = '0.28.0'   # même version que le paquet Debian (debian/changelog) et l'interface (voixla.__version__)
+VERSION = '0.28.1'   # même version que le paquet Debian (debian/changelog) et l'interface (voixla.__version__)
 # Dossier du code : le dépôt, ou /usr/lib/voix-la une fois le paquet installé (/usr/bin/doubler lance ce fichier)
 DEPOT = Path(__file__).resolve().parent
 SCRIPT_NOYAU = DEPOT / 'kaggle' / 'doubler_kaggle.py'   # le noyau envoyé à Kaggle
@@ -1758,7 +1758,7 @@ def preparer_jeu(travaux, voix, dossier, bits=16):
     shutil.rmtree(jeu, ignore_errors=True)
     jeu.mkdir(parents=True)
     for m in voix_a_envoyer(voix):
-        shutil.copy2(m['reference'], jeu / f"voix-{m['id']}.wav")
+        shutil.copyfile(m['reference'], jeu / f"voix-{m['id']}.wav")
     taille, taille_wav = 0, 0
     for tr in travaux:
         tr['gain_entree'] = encoder_flac(tr['travail'] / 'original.wav', jeu / tr['entree'], bits)
@@ -1778,10 +1778,10 @@ def joindre_affinages(jeu, voix):
         i = m.get('affinage')
         if not i:
             continue
-        shutil.copy2(i['chemin'], jeu / i['fichier'])
+        shutil.copyfile(i['chemin'], jeu / i['fichier'])
         taille += (jeu / i['fichier']).stat().st_size
         if i.get('chemin_config'):
-            shutil.copy2(i['chemin_config'], jeu / i['config'])
+            shutil.copyfile(i['chemin_config'], jeu / i['config'])
     return taille
 
 
@@ -4204,7 +4204,7 @@ def sauver_automatique(tv, rapport):
     """Avant la première correction : garde ce que le noyau avait rendu (voix convertie, courbes, rapport), pour y revenir."""
     for nom, copie in (('voix_convertie.flac', 'voix_convertie_auto.flac'), ('courbes.json', 'courbes_auto.json')):
         if (tv / nom).exists() and not (tv / copie).exists():
-            shutil.copy2(tv / nom, tv / copie)
+            shutil.copyfile(tv / nom, tv / copie)
     aff = rapport.get('affectation') or {}
     if 'auto' not in aff:
         aff['auto'] = {k: aff.get(k) for k in ('passages', 'secondes_par_voix', 'morceaux_en_duo')}
@@ -4476,7 +4476,7 @@ def finir(tr, a, voix, temps_local=None):
                 lrc = next((f for f in fichiers_paroles if f.suffix == '.lrc'), None)
                 if lrc is not None:
                     lrc_at = dossier / f'{b_at}.lrc'
-                    shutil.copy2(lrc, lrc_at)
+                    shutil.copyfile(lrc, lrc_at)
                 info_at['fichiers']['lrc'] = lrc_at.name if lrc_at else None
         finally:   # voix convertie seule, pistes de paroles au temps de la coupe : le temps de les mettre dans la vidéo
             for f in (tv / '.voix_seule.wav', tv / '.voix_seule_autotune.wav', *tv.glob(PISTES_PAROLES_TEMP)):
@@ -4728,7 +4728,7 @@ def ranger_retour(travaux, retour, kdir, voix=None):
     (voix['comparees']) : le noyau rend un sous-dossier par voix, rangé dans travail/<voix>/."""
     comparees = (voix or {}).get('comparees')
     for f in retour.glob('*.log'):
-        shutil.copy2(f, kdir / f.name)
+        shutil.copyfile(f, kdir / f.name)
     for tr in travaux:
         src = retour / tr['id']
         if not src.is_dir():
@@ -4750,16 +4750,16 @@ def ranger_retour(travaux, retour, kdir, voix=None):
                 Path(str(flac) + '.json').unlink(missing_ok=True)
                 tr['decodage_retour_s'] = round(time.time() - d0, 1)
             elif (src / 'voix_source.wav').exists():
-                shutil.move(str(src / 'voix_source.wav'), tr['travail'] / 'voix_source.wav')
+                shutil.move(str(src / 'voix_source.wav'), tr['travail'] / 'voix_source.wav', copy_function=shutil.copyfile)
         except Exception as e:  # noqa: BLE001 — finir() signalera la voix isolée manquante
             dire(f"ÉCHEC du décodage de la voix isolée ({tr['video'].name}) : {e}")
         for de, tv in couples:
             if not de.is_dir():
                 continue
             for f in de.iterdir():
-                shutil.move(str(f), tv / f.name)
+                shutil.move(str(f), tv / f.name, copy_function=shutil.copyfile)
             for f in kdir.glob('*.log'):
-                shutil.copy2(f, tv / f.name)
+                shutil.copyfile(f, tv / f.name)
     shutil.rmtree(retour, ignore_errors=True)
 
 

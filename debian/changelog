@@ -1,3 +1,10 @@
+voix-la (0.28.1) unstable; urgency=medium
+
+  * Correctif : les copies de fichiers ne lisent plus les attributs étendus,
+    que le stockage monté par rclone refuse (erreur d'entrée/sortie).
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 29 Nov 2026 09:45:00 +0100
+
 voix-la (0.28.0) unstable; urgency=medium
 
   * Site web : plus de limite de dépense par compte pour les doublages

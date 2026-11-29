@@ -93,7 +93,7 @@ def _lier(cible, source):
     try:
         cible.symlink_to(source)
     except OSError:
-        shutil.copy2(source, cible)
+        shutil.copyfile(source, cible)
 
 
 def _en_mp3(source, dest, kbps=192):

@@ -87,7 +87,7 @@ class Doublage:
         jeu = ech / 'jeu'
         if jeu.is_dir():
             for f in jeu.iterdir():
-                shutil.copy2(f, ent / f.name)
+                shutil.copyfile(f, ent / f.name)
         sor_noyau = ent / 'outils' if outils else sor   # les outils se préparent dans le volume des modèles publics
         sor_noyau.mkdir(parents=True, exist_ok=True)
         env = {**os.environ, 'DOUBLER_ENTREES': str(ent), 'DOUBLER_SORTIE': str(sor_noyau),

@@ -7,6 +7,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.26.2] - 2026-11-29
+
+### Corrigé
+
+- Assistant web sur iPhone (Safari et Chrome) : le contexte audio est recréé après l'ouverture
+  du micro, car celui créé avant restait muet. Si l'écoute reste coupée, le renard demande à être
+  touché pour la relancer ; au second échec, un petit diagnostic s'affiche et l'enfant peut
+  continuer. Les prises ne sont plus refusées comme silencieuses quand l'analyseur est aveugle.
+
 ## [0.26.1] - 2026-11-29
 
 ### Corrigé
@@ -971,7 +980,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.26.1...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.26.2...HEAD
+[0.26.2]: https://github.com/mawena/Voix-la/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/mawena/Voix-la/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/mawena/Voix-la/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/mawena/Voix-la/compare/v0.24.2...v0.25.0

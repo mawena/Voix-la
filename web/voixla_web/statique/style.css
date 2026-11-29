@@ -151,6 +151,7 @@ footer.pied a{color:var(--doux)}
 .liste-voix td{padding:.65rem .2rem;vertical-align:middle}
 .liste-voix td:first-child{font-weight:600}
 .liste-voix td:last-child{text-align:right}
+.liste-voix td.actions-voix{white-space:nowrap}.actions-voix>*{display:inline-block;vertical-align:middle;margin-left:.3rem}
 .liste-voix+form{margin-top:.6rem;padding-top:.4rem;border-top:1px dashed var(--ligne)}
 .vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;padding:2rem 1rem;color:var(--doux)}
 .vide svg{width:2.6rem;height:2.6rem;color:var(--clone-trait);opacity:.7;margin-bottom:.3rem}

@@ -136,3 +136,19 @@ def test_apk_android(env, tmp_path):
     r = cl.get('/android')
     assert r.content == b'PKapk' and r.headers['content-type'] == 'application/vnd.android.package-archive'
     assert 'href="/android"' in cl.get('/').text
+
+
+def test_ecouter_voix(env):
+    cl, app, h = _jeton(env)
+    base, travaux = app.state.base, app.state.travaux
+    cid = base.un('SELECT id FROM comptes')['id']
+    base.faire("INSERT INTO voix (compte, nom, etat, cree_le) VALUES (?, 'moi', 'prete', 0)", cid)
+    vid = base.un('SELECT id FROM voix')['id']
+    assert cl.get(f'/voix/{vid}/reference', headers=h).status_code == 404
+    d = travaux.dossier_compte(cid) / 'donnees' / 'voix' / 'moi'
+    d.mkdir(parents=True)
+    (d / 'reference.wav').write_bytes(b'RIFFref')
+    r = cl.get(f'/voix/{vid}/reference', headers=h)
+    assert r.content == b'RIFFref' and r.headers['content-type'] == 'audio/wav'
+    assert f'data-src="/voix/{vid}/reference"' in cl.get('/tableau', headers=h).text
+    assert cl.get(f'/voix/{vid}/reference').status_code in (303, 401)

@@ -201,11 +201,16 @@
       analyseur = c.createAnalyser(); analyseur.fftSize = 1024;
       tampon = analyseur.getFloatTimeDomainData ? new Float32Array(1024) : new Uint8Array(1024);
       source.connect(analyseur);
+      // Safari n'alimente pas un nœud qui n'aboutit pas à la sortie : on le relie par un gain nul.
+      const muet = c.createGain(); muet.gain.value = 0;
+      analyseur.connect(muet); muet.connect(c.destination);
+      if (c.state !== 'running') { try { await c.resume(); } catch (_) {} }
     }
     return flux;
   }
   function volume() {
     if (!analyseur) return 0;
+    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
     let s = 0;
     if (tampon instanceof Float32Array) { analyseur.getFloatTimeDomainData(tampon); for (let k = 0; k < tampon.length; k++) s += tampon[k] * tampon[k]; }
     else { analyseur.getByteTimeDomainData(tampon); for (let k = 0; k < tampon.length; k++) { const v = (tampon[k] - 128) / 128; s += v * v; } }
@@ -272,7 +277,7 @@
   function analyser(prise, minVoix) {
     const m = prise.mesures.slice().sort((a, b) => a - b);
     if (!m.length || !prise.blob.size) return false;
-    const fond = m[Math.floor(m.length * 0.1)], seuil = Math.max(0.015, fond * 3);
+    const fond = m[Math.floor(m.length * 0.1)], seuil = Math.max(0.006, fond * 2.5);
     const voix = prise.mesures.filter(v => v > seuil).length * 0.05;
     return voix >= minVoix && m[m.length - 1] > 0.03;
   }
@@ -372,11 +377,12 @@
       const v = volume(); ecoule += 0.05;
       plancher = Math.min(plancher * 1.003 + 0.00002, Math.max(v, 0.0005));
       lisse = lisse * 0.6 + v * 0.4;
-      const n = Math.min(1, lisse * 9);
+      const n = Math.max(0, Math.min(1, (Math.log10(Math.max(lisse, 1e-4)) + 3) / 2.3)); // -60 dB → 0, ~-7 dB → 1
       visage.style.transform = 'scale(' + (1 + n * 0.35).toFixed(3) + ') rotate(' + ((n * 12) * (ecoule % 0.4 < 0.2 ? 1 : -1)).toFixed(1) + 'deg)';
       barres.forEach((b, k) => { const p = Math.max(0.08, Math.min(1, n * (1.3 - Math.abs(k - 3) * 0.22) + Math.random() * 0.05 * n)); b.style.transform = 'scaleY(' + p.toFixed(3) + ')'; });
-      if (synthese && synthese.speaking) return; // on n'écoute pas la voix du navigateur
-      if (v > Math.max(0.02, plancher * 3)) entendu += 0.05;
+      // On n'écoute pas la voix du navigateur, mais 4 s au plus (sur Android, « speaking » reste parfois bloqué).
+      if (synthese && synthese.speaking && ecoule < 4) return;
+      if (v > Math.max(0.006, plancher * 2.5)) entendu += 0.05;
       if (!reussi && entendu > 0.4) {
         reussi = true; suivant.disabled = false; bulle.textContent = 'Je t’entends ! 🎉';
         carillon(); dire('Je t’entends ! Bravo ' + etat.prenom + ' ! Appuie sur la flèche.');

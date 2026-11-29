@@ -98,6 +98,9 @@
   {% endfor %}
   </tbody></table>
   {% endif %}
+  <a class="bouton plein" href="/voix/nouvelle" style="padding:1.1rem 1.2rem;font-size:1.2rem">🎤 Ajouter ma voix pas à pas</a>
+  <details style="margin-top:1rem">
+    <summary>Envoyer un fichier</summary>
   <form method="post" action="/voix" enctype="multipart/form-data" data-envoi="voix">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <label for="nomv">Nom de la voix</label>
@@ -113,6 +116,7 @@
     </div>
     <p class="erreur-envoi" role="alert" hidden></p>
   </form>
+  </details>
 </section>
 
 <details class="carte">

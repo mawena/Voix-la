@@ -100,7 +100,8 @@ class Travaux:
         if not v or v['etat'] != 'en_file':
             return
         dc = self.dossier_compte(v['compte'])
-        enr = next((f for f in sorted((dc / 'enregistrements').glob(f'{vid}.*')) if f.suffix != '.journal'), None)
+        enr = next((f for f in sorted((dc / 'enregistrements').glob(f'{vid}.*'))
+                    if f.is_file() and f.suffix != '.journal'), None)
         if not enr:
             raise RuntimeError('enregistrement introuvable')
         self.base.faire("UPDATE voix SET etat = 'en_cours' WHERE id = ?", vid)
@@ -110,9 +111,23 @@ class Travaux:
         if code == 0:
             self.base.faire("UPDATE voix SET etat = 'prete', message = NULL WHERE id = ?", vid)
             enr.unlink(missing_ok=True)
+            self._ranger_chants(dc, vid, v['nom'])
         else:
             self.base.faire("UPDATE voix SET etat = 'erreur', message = ? WHERE id = ?",
                             _fin_journal(dc / 'enregistrements' / f'{vid}.journal'), vid)
+
+    @staticmethod
+    def _ranger_chants(dc, vid, nom):
+        """Prises chantées de l'assistant : enregistrements/<vid>-chant/ → donnees/voix/<nom>/chant/."""
+        garde = dc / 'enregistrements' / f'{vid}-chant'
+        if not garde.is_dir():
+            return
+        dest = dc / 'donnees' / 'voix' / nom / 'chant'
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in sorted(garde.iterdir()):
+            if f.is_file():
+                shutil.move(f, dest / f.name)
+        shutil.rmtree(garde, ignore_errors=True)
 
     def _doublage(self, did):
         d = self.base.un('SELECT * FROM doublages WHERE id = ?', did)

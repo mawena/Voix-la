@@ -484,6 +484,15 @@ def creer(conf=None):
         finally:
             shutil.rmtree(dossier, ignore_errors=True)
 
+    @app.get('/voix/{vid}/reference')
+    def voix_reference(req: Request, vid: int):
+        c = exiger(req)
+        v = base.un('SELECT * FROM voix WHERE id = ? AND compte = ?', vid, c['id'])
+        f = travaux.dossier_compte(c['id']) / 'donnees' / 'voix' / v['nom'] / 'reference.wav' if v else None
+        if not f or not f.is_file():
+            return Response(status_code=404)
+        return FileResponse(f, media_type='audio/wav', content_disposition_type='inline')
+
     @app.post('/voix/{vid}/supprimer')
     def voix_supprimer(req: Request, vid: int, csrf: str = Form('')):
         c = exiger(req, csrf=csrf)

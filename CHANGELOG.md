@@ -7,6 +7,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.31.0] - 2026-11-29
+
+### Ajouté
+
+- Site : bouton ▶ dans « Mes voix » pour écouter l'enregistrement de référence d'une voix prête
+  (`GET /voix/{id}/reference`).
+
 ## [0.30.0] - 2026-11-29
 
 ### Ajouté
@@ -1048,7 +1055,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.30.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/mawena/Voix-la/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/mawena/Voix-la/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mawena/Voix-la/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/mawena/Voix-la/compare/v0.28.2...v0.28.3

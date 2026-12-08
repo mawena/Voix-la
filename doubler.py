@@ -114,7 +114,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSION = "0.31.0"
+VERSION = "0.32.0"
 # Dossier du code : le dépôt, ou /usr/lib/voix-la une fois le paquet installé (/usr/bin/doubler lance ce fichier)
 DEPOT = Path(__file__).resolve().parent
 SCRIPT_NOYAU = DEPOT / 'kaggle' / 'doubler_kaggle.py'   # le noyau envoyé à Kaggle

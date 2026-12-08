@@ -114,7 +114,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VERSION = "0.31.0"
+VERSION = "0.32.0"
 # Dossier du code : le dépôt, ou /usr/lib/voix-la une fois le paquet installé (/usr/bin/doubler lance ce fichier)
 DEPOT = Path(__file__).resolve().parent
 SCRIPT_NOYAU = DEPOT / 'kaggle' / 'doubler_kaggle.py'   # le noyau envoyé à Kaggle
@@ -163,7 +163,8 @@ CLES_CONFIG = {'autotune':'intensité de l\'auto-tune à chaque doublage, de 0 (
                             '6,25 $/h), ou une seule carte : H100, A100-80GB, L40S, A10, L4… ; « L4:2 » pour deux cartes',
                'modal.plafond_usd': 'plafond d\'une session Modal en dollars (défaut : 8) : la durée du conteneur est '
                                     'bornée en conséquence, et une session estimée au-delà n\'est pas lancée',
-               'moteur': 'moteur de conversion du chant : yingmusic (défaut) ou seedvc',
+               'moteur': 'moteur de conversion du chant : yingmusic (défaut), seedvc ou elevenlabs (API, clé sur l\'hôte, crédits '
+                         'vérifiés avant chaque travail)',
                'paroles': 'paroles à chaque doublage (transcription, traduction française, sous-titres) : oui (défaut) '
                           'ou non',
                'pistes_audio': 'pistes audio de la vidéo doublée : toutes (défaut : doublage, original, beat seul, voix '
@@ -181,6 +182,7 @@ OUI = {'oui', 'o', 'yes', 'y', 'true', 'vrai', '1', 'on'}
 NON = {'non', 'n', 'no', 'false', 'faux', '0', 'off'}
 NOM_VOIX = r'[a-z0-9][a-z0-9_-]{0,39}'   # nom d'une voix : celui de son dossier
 MOTEURS = ('yingmusic', 'seedvc')   # chant ; la parole passe toujours par Seed-VC 22 kHz
+MOTEURS_TOUS = MOTEURS + ('elevenlabs',)   # elevenlabs : noyau en yingmusic, puis conversion par l'API depuis l'hôte
 AFFINEES = ('auto', 'oui', 'non')   # voix affinée sur le chant (affiner) : auto = seulement si « affinage_pret » est vrai
 AFFINEE_DEFAUT = 'auto'
 MOTEUR_DEFAUT = 'yingmusic'         # gagnant du banc d'essai du 04/11/2026 (mesures et écoute à l'aveugle)
@@ -260,8 +262,8 @@ def ecrire_config(cle, valeur):
         raise SystemExit(f'clé inconnue : {cle} (clés : {", ".join(CLES_CONFIG)})')
     if cle == 'donnees':
         valeur = str(Path(valeur).expanduser().resolve())
-    if cle == 'moteur' and valeur not in MOTEURS:
-        raise SystemExit(f'moteur inconnu : {valeur} (moteurs : {", ".join(MOTEURS)})')
+    if cle == 'moteur' and valeur not in MOTEURS_TOUS:
+        raise SystemExit(f'moteur inconnu : {valeur} (moteurs : {", ".join(MOTEURS_TOUS)})')
     if cle == 'gpu':
         valeur = str(valeur).strip().lower()
         if valeur not in GPU_CHOIX:
@@ -2454,6 +2456,245 @@ def charger_transposition():
     return _TRANSPOSITION
 
 
+# ---------------------------------------------------------------- moteur ElevenLabs (facultatif, depuis l'hôte)
+# La clé ne quitte jamais l'hôte : le noyau (Kaggle, Modal, Runpod) tourne en yingmusic, puis la voix source
+# (transposée) est convertie ici par l'API speech-to-speech d'ElevenLabs.
+
+_ELEVENLABS = None
+
+
+def charger_elevenlabs():
+    """Le module moteur_elevenlabs.py (à côté de doubler.py), chargé par son chemin."""
+    global _ELEVENLABS
+    if _ELEVENLABS is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('moteur_elevenlabs_voixla', DEPOT / 'moteur_elevenlabs.py')
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        _ELEVENLABS = m
+    return _ELEVENLABS
+
+
+def fiche_voix_maj(nom, **champs):
+    """Met à jour voix.json de la voix `nom` (écriture atomique) ; rend la fiche. Un champ à None est retiré."""
+    fiche = VOIX / nom / 'voix.json'
+    if not fiche.exists():
+        raise SystemExit(f'voix inconnue : {nom}')
+    f = json.loads(fiche.read_text())
+    for k, v in champs.items():
+        if v is None:
+            f.pop(k, None)
+        else:
+            f[k] = v
+    tmp = fiche.with_name('voix.json.tmp')
+    tmp.write_text(json.dumps(f, ensure_ascii=False, indent=2) + '\n')
+    os.replace(tmp, fiche)
+    return f
+
+
+def voix_artiste(fiche):
+    """Vrai pour une voix gardée d'une vidéo (imitation d'artiste) : jamais clonée chez un tiers."""
+    return bool(fiche.get('imitation_ia') or fiche.get('origine') == 'video')
+
+
+def confirmer_consentement(nom):
+    """Note dans voix.json que la personne a donné son accord pour être clonée (champ daté)."""
+    f = json.loads((VOIX / nom / 'voix.json').read_text()) if (VOIX / nom / 'voix.json').exists() else None
+    if f is None:
+        raise SystemExit(f'voix inconnue : {nom}')
+    if voix_artiste(f):
+        raise SystemExit(f'{nom} est une voix d\'artiste gardée d\'une vidéo : pas de consentement possible ici')
+    quand = datetime.datetime.now().isoformat(timespec='seconds')
+    fiche_voix_maj(nom, consentement_confirme=quand,
+                   consentement=f'confirmé le {quand[:10]} : la personne est d\'accord pour être clonée')
+    print(f'consentement de {nom} confirmé ({quand})')
+
+
+def consentement_ok(fiche):
+    return bool(fiche.get('consentement_confirme'))
+
+
+def client_elevenlabs():
+    el = charger_elevenlabs()
+    ok, raison = el.pret()
+    if not ok:
+        raise SystemExit(f'ElevenLabs indisponible : {raison}. Autre moteur : {el.AUTRES_MOTEURS}')
+    return el.Client()
+
+
+def afficher_credits_elevenlabs(en_json=False):
+    el = charger_elevenlabs()
+    try:
+        abo = client_elevenlabs().abonnement()
+    except el.ErreurElevenLabs as e:
+        raise SystemExit(str(e))
+    info = {'offre': abo.get('tier'), 'limite': abo.get('character_limit'), 'utilises': abo.get('character_count'),
+            'restant': abo['restant'], 'remise': abo['remise'],
+            'clonage_instantane': abo.get('can_use_instant_voice_cloning'),
+            'voix': abo.get('voice_slots_used'), 'voix_max': abo.get('voice_limit')}
+    if en_json:
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return
+    print(f"ElevenLabs, offre {info['offre']} : {info['restant']} crédits restants sur {info['limite']} ce mois-ci"
+          + (f", remise à zéro le {info['remise']}" if info['remise'] else '')
+          + (f" ; voix clonées : {info['voix']}/{info['voix_max']}" if info['voix_max'] is not None else ''))
+    print(f'  1 minute de voix convertie ≈ {el.CREDITS_PAR_MINUTE} crédits')
+
+
+def retirer_clone_elevenlabs(nom):
+    """Supprime chez ElevenLabs le clone de la voix `nom` et l'oublie dans voix.json."""
+    fiche = VOIX / nom / 'voix.json'
+    if not fiche.exists():
+        raise SystemExit(f'voix inconnue : {nom}')
+    clone = json.loads(fiche.read_text()).get('elevenlabs') or {}
+    if not clone.get('voice_id'):
+        print(f'{nom} : aucun clone ElevenLabs')
+        return
+    el = charger_elevenlabs()
+    try:
+        client_elevenlabs().supprimer_voix(clone['voice_id'])
+    except el.ErreurElevenLabs as e:
+        if e.statut != 404:
+            raise SystemExit(str(e))
+    fiche_voix_maj(nom, elevenlabs=None)
+    print(f'{nom} : clone ElevenLabs supprimé')
+
+
+def verifier_voix_elevenlabs(voix):
+    """Refuse une voix d'artiste ou sans consentement confirmé (avant tout envoi à ElevenLabs)."""
+    f = voix.get('fiche') or {}
+    if voix_artiste(f):
+        raise SystemExit(f"{voix['id']} est une voix d'artiste gardée d'une vidéo : jamais clonée chez ElevenLabs "
+                         f'(usage privé seulement). Autre moteur : {charger_elevenlabs().AUTRES_MOTEURS}')
+    if not consentement_ok(f):
+        raise SystemExit(f"{voix['id']} : consentement non confirmé. Seulement la voix d'une personne d'accord pour "
+                         f"être clonée ; si c'est le cas : doubler --confirmer-consentement {voix['id']}")
+
+
+def clone_elevenlabs(client, voix, abo):
+    """voice_id du clone de la voix : celui de voix.json s'il correspond encore à la référence, sinon un nouveau
+    clone (l'ancien est alors supprimé)."""
+    el = charger_elevenlabs()
+    verifier_voix_elevenlabs(voix)
+    sha = sha256_fichier(voix['reference'])
+    clone = (voix.get('fiche') or {}).get('elevenlabs') or {}
+    if clone.get('voice_id') and clone.get('reference_sha256') == sha:
+        return clone['voice_id']
+    el.verifier_clonage(abo, deja_clonee=bool(clone.get('voice_id')))
+    dire(f"ElevenLabs : clonage instantané de {voix['affichage']}")
+    vid = client.cloner(f"voixla-{voix['id']}", [voix['reference']], 'Voix-là, avec le consentement de la personne')
+    if clone.get('voice_id'):
+        try:
+            client.supprimer_voix(clone['voice_id'])
+        except el.ErreurElevenLabs:
+            pass
+    nouveau = {'voice_id': vid, 'cree': datetime.datetime.now().isoformat(timespec='seconds'), 'reference_sha256': sha}
+    voix['fiche'] = fiche_voix_maj(voix['id'], elevenlabs=nouveau)
+    return vid
+
+
+def duree_prevue(v, a):
+    """Durée (s) de voix à convertir pour une vidéo, si elle se sait sans rien télécharger ; sinon None."""
+    chemin, debut, duree = lire_video(v, a)
+    if duree:
+        return float(duree)
+    f = Path(str(chemin)).expanduser()
+    if not f.is_file():
+        return None
+    try:
+        return max(0.0, duree_s(f) - float(debut or 0))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def preparer_elevenlabs(a, voix):
+    """Avant le lot : clé présente, une seule voix, consentement confirmé, crédits du mois suffisants pour ce qui se
+    mesure d'avance (chaque conversion revérifie juste avant, sur sa durée réelle). Sinon refuse et propose un autre
+    moteur."""
+    el = charger_elevenlabs()
+    if voix.get('comparees') or len(voix_membres(voix)) > 1:
+        raise SystemExit('--moteur elevenlabs : une seule voix (ni --comparer, ni une voix par chanteur). '
+                         f'Autre moteur : {el.AUTRES_MOTEURS}')
+    verifier_voix_elevenlabs(voix)
+    client = client_elevenlabs()
+    try:
+        abo = client.abonnement()
+        durees = [duree_prevue(v, a) for v in a.videos]
+        connues = sum(d for d in durees if d)
+        credits = el.estimer_credits(connues)
+        el.verifier_budget(abo, max(credits, 1))
+        clone = (voix.get('fiche') or {}).get('elevenlabs') or {}
+        el.verifier_clonage(abo, deja_clonee=bool(clone.get('voice_id')))
+    except el.ErreurElevenLabs as e:
+        raise SystemExit(str(e))
+    inconnues = sum(1 for d in durees if not d)
+    dire(f"ElevenLabs ({a.elevenlabs_modele}) : ≈ {credits} crédits estimés"
+         + (f" (+ {inconnues} vidéo(s) de durée encore inconnue)" if inconnues else '')
+         + f", {abo['restant']} restants ce mois-ci" + (f", remise à zéro le {abo['remise']}" if abo['remise'] else ''))
+
+
+def elevenlabs_session(a):
+    """Champs de SESSION qui permettent à --reprendre de refaire la voix ElevenLabs."""
+    if not getattr(a, 'elevenlabs', False):
+        return {}
+    return {'elevenlabs': True, 'elevenlabs_modele': a.elevenlabs_modele}
+
+
+def decalage_elevenlabs(rapport):
+    """Demi-tons appliqués à la voix source avant conversion : ceux du noyau pour la voix principale."""
+    try:
+        d = rapport['transposition']['voix'][0].get('decalage_voix_dt')
+        if d is not None:
+            return float(d)
+    except (KeyError, IndexError, TypeError, AttributeError):
+        pass
+    try:
+        return float(rapport['decision_hauteur']['voix_principale']['decalage'] or 0)
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+
+
+def convertir_elevenlabs(tr, a, voix):
+    """Remplace voix_convertie.flac (du noyau) par la conversion ElevenLabs de la voix source transposée ; vérifie
+    les crédits juste avant. Ne refait rien si rapport.json dit déjà elevenlabs (pas de double paiement)."""
+    el = charger_elevenlabs()
+    f_rapport = tr['tv'] / 'rapport.json'
+    rapport = json.loads(f_rapport.read_text())
+    if rapport.get('moteur') == 'elevenlabs':
+        return
+    source = tr['travail'] / 'voix_source.wav'
+    if not source.exists():
+        raise RuntimeError(f'ElevenLabs : voix source absente ({source})')
+    client = client_elevenlabs()
+    abo = client.abonnement()
+    duree = el.duree_echantillons(source) / el.SR
+    credits = el.estimer_credits(duree)
+    el.verifier_budget(abo, credits)
+    vid = clone_elevenlabs(client, voix, abo)
+    dt = decalage_elevenlabs(rapport)
+    entree = source
+    if abs(dt) > 1e-3:
+        entree = tr['travail'] / 'elevenlabs_source_transposee.wav'
+        charger_transposition().transposer_fichier(source, entree, dt)
+    modele = getattr(a, 'elevenlabs_modele', None) or el.MODELE_DEFAUT
+    dire(f'ElevenLabs : conversion de {duree:.0f} s (≈ {credits} crédits sur {abo["restant"]} restants, {modele})')
+    t0 = time.time()
+    res = el.convertir_fichier(client, vid, entree, tr['tv'] / 'voix_convertie.flac', tr['travail'] / 'elevenlabs',
+                               modele=modele, dire=dire)
+    rapport['moteur_noyau'] = rapport.get('moteur') or a.moteur
+    rapport['moteur'] = 'elevenlabs'
+    info = rapport.setdefault('moteur_info', {})
+    info['noyau'] = rapport['moteur_noyau']
+    info['utilise'] = 'elevenlabs'
+    rapport['elevenlabs'] = {'modele': modele, 'voice_id': vid, 'morceaux': res['morceaux'],
+                             'duree_s': round(res['duree_s'], 2), 'credits_estimes': res['credits_estimes'],
+                             'credits_restants_avant': abo['restant'], 'decalage_dt': round(dt, 3),
+                             'conversion_s': round(time.time() - t0, 1)}
+    tmp = f_rapport.with_name('rapport.json.tmp')
+    tmp.write_text(json.dumps(rapport, ensure_ascii=False, indent=2))
+    os.replace(tmp, f_rapport)
+
+
 def transposition_disponible():
     """(vrai, '') si Rubber Band R3 est utilisable (librubberband.so.2, paquet librubberband2), sinon (faux, raison)."""
     try:
@@ -4519,7 +4760,7 @@ def finir(tr, a, voix, temps_local=None):
         dire(ligne_t)
     net = rapport.get('nettoyage')
     if net is not None:   # rapports d'avant le 04/11/2026 : ni moteur ni nettoyage
-        nom_moteur = {'yingmusic': 'YingMusic-SVC', 'seedvc': 'Seed-VC'}.get(rapport.get('moteur'), rapport.get('moteur'))
+        nom_moteur = {'yingmusic': 'YingMusic-SVC', 'seedvc': 'Seed-VC', 'elevenlabs': 'ElevenLabs'}.get(rapport.get('moteur'), rapport.get('moteur'))
         if net.get('applique'):
             niv = net.get('niveaux_db') or {}
             voix_txt = (f"voix nettoyée (voix principale {niv.get('lead_sec')} dB, chœurs {niv.get('choeurs_sec')} dB, "
@@ -4820,6 +5061,8 @@ def finir_une(tr, a, voix, session, temps, envoi_s, estimation, st, attente, n_v
             temps_local['reprise'] = temps['reprise']
         if not n_voix:
             dire(f"=== {tr['video'].name}")
+        if getattr(a, 'elevenlabs', False):
+            convertir_elevenlabs(tr, a, voix)
         finir(tr, a, voix, temps_local)
     except Exception as e:  # noqa: BLE001
         dire(f"ÉCHEC {tr['video']} : {e}")
@@ -5014,6 +5257,7 @@ def session_ailleurs(nom, travaux, a, voix, kdir, titres, ancres, abandon, echec
                         **({'comparer': [m['id'] for m in voix['comparees']]} if voix.get('comparees') else {}),
                         'envoi_s': envoi_s, 'estimation_s': estimation, 'attente_maxi_s': attente_maxi, 'pas': a.pas,
                         'moteur': a.moteur, 'nettoyage': not a.sans_nettoyage, 'paroles': bool(a.paroles),
+                        **elevenlabs_session(a),
                         'gpu': getattr(a, 'gpu', 'auto'), 'machine': None, 'gpu_calcul': gpu, 'cout_estime_usd': cout,
                         **(extra or {}), 'travaux': [{k: tr.get(k) for k in CHAMPS_SESSION} for tr in travaux]})
 
@@ -5141,6 +5385,7 @@ def traiter_lot(videos, a, voix):
                                 'envoi_s': envoi_s,
                                 'estimation_s': estimation, 'attente_maxi_s': attente_maxi, 'pas': a.pas,
                                 'moteur': a.moteur, 'nettoyage': not a.sans_nettoyage, 'paroles': bool(a.paroles),
+                                **elevenlabs_session(a),
                                 'gpu': getattr(a, 'gpu', 'auto'), 'machine': MACHINE,
                                 'travaux': [{k: tr.get(k) for k in CHAMPS_SESSION} for tr in travaux]})
             etapes = {}
@@ -5303,6 +5548,8 @@ def reprendre(a):
         raise SystemExit(f'rien à reprendre : pas de session en cours ({SESSION}). Session non notée : récupérer la '
                          'sortie avec « kaggle kernels output <compte>/<noyau> », puis « doubler --remix ».')
     s = json.loads(SESSION.read_text())
+    a.elevenlabs = bool(s.get('elevenlabs'))   # la voix ElevenLabs se fait à la fin, depuis cet ordinateur
+    a.elevenlabs_modele = s.get('elevenlabs_modele') or a.elevenlabs_modele
     travaux = []
     for t in s['travaux']:
         tr = dict(t)
@@ -5449,8 +5696,10 @@ def main():
                         "décision déjà prise (rapport.json) est suivie ; changer la voix demande de reconvertir")
     p.add_argument('--pas', type=int, default=30, help='pas de diffusion (défaut 30 ; 50 : ~40 %% de GPU de conversion en plus ; '
                                                        'au banc d\'essai, aucun écart mesurable et l\'oreille partagée)')
-    p.add_argument('--moteur', choices=list(MOTEURS), default=None,
-                   help='moteur de conversion du chant : yingmusic (YingMusic-SVC, défaut) ou seedvc (Seed-VC 44 kHz) ; '
+    p.add_argument('--moteur', choices=list(MOTEURS_TOUS), default=None,
+                   help='moteur de conversion du chant : yingmusic (YingMusic-SVC, défaut), seedvc (Seed-VC 44 kHz) ou '
+                        'elevenlabs (API speech-to-speech depuis cet ordinateur, crédits vérifiés avant chaque travail, '
+                        'voix au consentement confirmé seulement) ; '
                         'défaut lu dans la configuration (clé « moteur »). La parole passe toujours par Seed-VC 22 kHz')
     p.add_argument('--affinee', choices=list(AFFINEES), default=None,
                    help="voix affinée sur le chant (commande affiner) : le chant de la voix qui a un affinage passe par "
@@ -5538,6 +5787,15 @@ def main():
                    help='avec --voix-depuis : le chanteur à garder, N (1 = le premier à chanter) ou sa clé (homme, femme, '
                         'chanteur2…) ; obligatoire quand le doublage a plusieurs voix')
     p.add_argument('--voix-liste', action='store_true', help='affiche les voix disponibles')
+    p.add_argument('--elevenlabs-modele', default=None, metavar='M',
+                   help='modèle speech-to-speech d\'ElevenLabs : eleven_multilingual_sts_v2 (défaut) ou eleven_english_sts_v2')
+    p.add_argument('--elevenlabs-credits', action='store_true',
+                   help='ElevenLabs : offre, crédits restants du mois et date de remise à zéro, puis quitte')
+    p.add_argument('--confirmer-consentement', default=None, metavar='VOIX',
+                   help='note dans voix.json (champ daté) que la personne est d\'accord pour être clonée par un service '
+                        'tiers (ElevenLabs) ; jamais pour une voix d\'artiste')
+    p.add_argument('--voix-retirer-elevenlabs', default=None, metavar='VOIX',
+                   help='supprime chez ElevenLabs le clone de cette voix et l\'oublie')
     p.add_argument('--json', action='store_true', help='avec --voix-liste ou --config : sortie en JSON')
     p.add_argument('--config', nargs='*', default=None, metavar='CLE VALEUR',
                    help=f"sans argument : affiche la configuration ({abrege(CONFIG)}) ; avec CLE VALEUR : l'écrit "
@@ -5599,6 +5857,15 @@ def executer(p, a):
     if a.voix_liste:
         liste_voix(a.json)
         return 0
+    if a.elevenlabs_credits:
+        afficher_credits_elevenlabs(a.json)
+        return 0
+    if a.confirmer_consentement:
+        confirmer_consentement(a.confirmer_consentement)
+        return 0
+    if a.voix_retirer_elevenlabs:
+        retirer_clone_elevenlabs(a.voix_retirer_elevenlabs)
+        return 0
     if a.ajouter_voix:
         ajouter_voix(*a.ajouter_voix)
         return 0
@@ -5624,10 +5891,26 @@ def executer(p, a):
     if a.octave == '12':
         a.octave = '+12'
     moteur_conf = valeur_config(conf, 'moteur')
-    if moteur_conf is not None and moteur_conf not in MOTEURS:
-        raise SystemExit(f'{CONFIG} : moteur inconnu « {moteur_conf} » (moteurs : {", ".join(MOTEURS)})')
+    if moteur_conf is not None and moteur_conf not in MOTEURS_TOUS:
+        raise SystemExit(f'{CONFIG} : moteur inconnu « {moteur_conf} » (moteurs : {", ".join(MOTEURS_TOUS)})')
     moteur_donne = a.moteur is not None
     a.moteur = a.moteur or moteur_conf or MOTEUR_DEFAUT
+    a.elevenlabs = a.moteur == 'elevenlabs' and not a.remix
+    if a.moteur == 'elevenlabs':
+        a.moteur = 'yingmusic'   # le noyau convertit en yingmusic ; ElevenLabs remplace ensuite la voix depuis l'hôte
+    if a.elevenlabs_modele is not None:
+        el = charger_elevenlabs()
+        if a.elevenlabs_modele not in el.MODELES:
+            p.error(f'--elevenlabs-modele : {", ".join(el.MODELES)} attendu')
+        if not a.elevenlabs:
+            p.error('--elevenlabs-modele va avec --moteur elevenlabs')
+    if a.elevenlabs:
+        a.elevenlabs_modele = a.elevenlabs_modele or charger_elevenlabs().MODELE_DEFAUT
+        if a.comparer is not None:
+            p.error('--moteur elevenlabs ne va pas avec --comparer (une seule voix)')
+        if a.affinee == 'oui':
+            p.error('--moteur elevenlabs ne va pas avec --affinee oui')
+        a.affinee = 'non'
     a.gpu = a.gpu or gpu_config(conf)
     a.affinee = a.affinee or affinee_config(conf)
     a.transposer_donne = a.transposer is not None
@@ -5692,6 +5975,8 @@ def executer(p, a):
             sys.exit(f'{NOMS_CALCUL[a.calcul]} : {raison_c}')
         configurer_kaggle_si_possible(conf, a.calcul != 'kaggle')
         choisir_affinage(a, conf, voix)
+        if a.elevenlabs:
+            preparer_elevenlabs(a, voix)
         echecs = traiter_lot(a.videos, a, voix)
     if echecs:
         sys.exit(f"{len(echecs)} vidéo(s) en échec : {', '.join(map(str, echecs))}")

@@ -7,6 +7,37 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.32.0] - 2026-12-08
+
+### Ajouté
+
+- Moteur facultatif `elevenlabs` (`doubler --moteur elevenlabs`, ou `doubler --config moteur elevenlabs`) : la voix
+  est convertie par le changement de voix speech-to-speech d'ElevenLabs (`POST /v1/voice-changer`), modèle
+  `eleven_multilingual_sts_v2` par défaut, `eleven_english_sts_v2` avec `--elevenlabs-modele`. Module
+  `moteur_elevenlabs.py` (bibliothèque standard et ffmpeg).
+- Le noyau GPU (Kaggle, Modal ou Runpod) fait toujours la séparation, le nettoyage, la décision de hauteur et les
+  paroles ; sur l'hôte, la voix source est transposée par Rubber Band du décalage décidé, envoyée à ElevenLabs par
+  morceaux de 4 min (limite : 5 min par requête) recollés avec un fondu de 0,5 s, puis mixée comme d'habitude.
+- Clé lue dans `ELEVENLABS_API_KEY`, sinon dans `~/.config/elevenlabs/cle` (chmod 600) ; jamais affichée, jamais
+  envoyée au calcul distant : tout l'échange avec ElevenLabs part de l'hôte.
+- Budget : avant chaque travail, estimation (1 000 crédits par minute de voix, plus 5 % de marge) comparée au reste du
+  mois (`GET /v1/user/subscription`) ; travail refusé s'il ne suffit pas, avec un autre moteur proposé.
+  `doubler --elevenlabs-credits` affiche l'offre, le reste du mois et la date de remise à zéro.
+- Consentement : `doubler --confirmer-consentement VOIX` écrit le champ daté `consentement_confirme` dans
+  `voix.json`, exigé avant le clonage instantané ; les voix d'artiste (`--voix-depuis`) sont refusées.
+- Clonage : la voix clonée (`voice_id`) est gardée dans `voix.json` et reclonée si la référence change ;
+  `doubler --voix-retirer-elevenlabs VOIX` la supprime chez ElevenLabs (un emplacement libéré sur les 10 de l'offre
+  Starter).
+- Tests sans réseau (`tests/test_moteur_elevenlabs.py`, transport HTTP injecté).
+
+### Notes
+
+- API de doublage d'ElevenLabs (`/v1/dubbing`) écartée : elle traduit forcément et ne laisse pas choisir la voix.
+  `eleven_multilingual_v2`, `eleven_v3` et `eleven_flash_v2_5` sont des modèles texte→parole, sans changement de voix.
+- Limites de cette première version : une seule voix (ni `--comparer`, ni duo ou plusieurs voix, ni `--affinee`) ; le
+  noyau convertit quand même avec un moteur local (temps GPU perdu) ; ElevenLabs renvoie du MP3 128 k (le PCM exige
+  l'offre Pro) ; l'interface GTK et le site web ne proposent pas encore ElevenLabs.
+
 ## [0.31.0] - 2026-11-29
 
 ### Ajouté
@@ -1055,7 +1086,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.31.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/mawena/Voix-la/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/mawena/Voix-la/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/mawena/Voix-la/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mawena/Voix-la/compare/v0.28.3...v0.29.0

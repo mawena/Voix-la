@@ -44,6 +44,7 @@ l'extraction du son, le mixage et la remise sur la vidéo.
 - [Service web (voix-la.mawena.cloud)](#service-web-voix-lamawenacloud)
 - [Appli Android](#appli-android)
 - [Modes : chant, parole, duo, rap](#modes--chant-parole-duo-rap)
+- [Moteur ElevenLabs (facultatif)](#moteur-elevenlabs-facultatif)
 - [Temps de traitement](#temps-de-traitement)
 - [Limites connues](#limites-connues)
 - [Usage responsable](#usage-responsable)
@@ -296,7 +297,7 @@ doubler --config voix marie                     # choisir la voix par défaut
 | `kaggle.outils` | noyau privé des outils préparés (`--preparer-outils`) | `doublage-outils` |
 | `kaggle.machine` | machine Kaggle demandée à l'envoi du noyau (`machine_shape`) ; si Kaggle la refuse, `doubler` réessaie sur `NvidiaTeslaT4` | `NvidiaTeslaT4` (GPU T4 x2) |
 | `donnees` | dossier des données (`voix/`, `sorties/`) | `~/Music/Voix-là` |
-| `moteur` | moteur de conversion du chant : `yingmusic` ou `seedvc` (`--moteur` l'emporte) | `yingmusic` |
+| `moteur` | moteur de conversion du chant : `yingmusic`, `seedvc` ou `elevenlabs` (en ligne, payant, voir [Moteur ElevenLabs](#moteur-elevenlabs-facultatif)) (`--moteur` l'emporte) | `yingmusic` |
 | `voix` | voix cible par défaut, un dossier de `<données>/voix/` (`--voix` l'emporte) | la seule voix présente |
 | `paroles` | paroles à chaque doublage : oui ou non (`--sans-paroles` l'emporte) | oui |
 | `autotune` | intensité de l'auto-tune, de 0 (désactivé) à 100 : `doubler --config autotune 70` (`--autotune` et `--sans-autotune` l'emportent) | 0 |
@@ -328,7 +329,7 @@ Le fichier ressemble à ceci :
   configuré », avec la commande à taper. `--config`, `--voix-liste`, `--ajouter-voix` et `--remix` n'en ont pas
   besoin.
 - `--config CLE VALEUR` n'accepte que les clés du tableau. Il garde les autres clés du fichier et l'écrit d'un seul
-  coup. `donnees` y est noté en chemin absolu ; `moteur` n'accepte que `yingmusic` ou `seedvc` ; `voix` n'accepte
+  coup. `donnees` y est noté en chemin absolu ; `moteur` n'accepte que `yingmusic`, `seedvc` ou `elevenlabs` ; `voix` n'accepte
   qu'un nom de voix valide (minuscules, chiffres, `-` ou `_`), et prévient si cette voix n'existe pas encore ; `gpu`
   n'accepte que `auto`, `1` ou `2` ; `kaggle.machine`, des lettres et des chiffres.
 - `--config` seul affiche le fichier, puis les valeurs utilisées : dossier des données et d'où il vient, dossiers des
@@ -485,6 +486,7 @@ doubler "Chanson.mp4" --moteur seedvc                  # voix nettoyée, Seed-VC
 doubler "Chanson.mp4" --sans-nettoyage                 # voix isolée complète, YingMusic-SVC
 doubler "Chanson.mp4" --moteur seedvc --sans-nettoyage # la chaîne d'avant : voix complète, Seed-VC, plus rapide
 doubler --config moteur seedvc                         # changer le moteur par défaut
+doubler "Chanson.mp4" --moteur elevenlabs              # conversion par ElevenLabs, depuis cette machine (voir plus bas)
 ```
 
 Au banc d'essai, à l'écoute, la chaîne d'avant restait parmi les meilleures sur une voix d'homme : elle reste utile
@@ -715,7 +717,11 @@ Une étape en `erreur` est suivie d'un événement `erreur`. Les étapes commune
 | `--gpu auto\|1\|2` | cartes GPU du noyau : `auto`, les deux T4 de la machine Kaggle (une seule si elle n'en a qu'une) ; `1`, une carte, comme avant ; même son, plus vite à deux | clé `gpu` de la configuration, sinon `auto` |
 | `--calcul kaggle\|modal\|runpod\|auto` | où tourne le GPU (voir [Calcul ailleurs que sur Kaggle](#calcul-ailleurs-que-sur-kaggle-modal-et-runpod)) ; `auto` : Kaggle d'abord, puis Modal s'il n'est pas disponible ; `runpod` est payant et jamais automatique. Sans rapport avec `--gpu`, qui compte les cartes | clé `calcul` de la configuration, sinon `kaggle` |
 | `--nettoyer-runpod` | supprime les pods Runpod `voix-la-…` restants (jamais les autres), puis quitte | |
-| `--moteur yingmusic\|seedvc` | moteur de conversion du chant : YingMusic-SVC ou Seed-VC 44,1 kHz ; sans effet en parole | clé `moteur` de la configuration, sinon `yingmusic` |
+| `--moteur yingmusic\|seedvc\|elevenlabs` | moteur de conversion du chant : YingMusic-SVC, Seed-VC 44,1 kHz ou ElevenLabs (voir [Moteur ElevenLabs](#moteur-elevenlabs-facultatif)) ; sans effet en parole | clé `moteur` de la configuration, sinon `yingmusic` |
+| `--elevenlabs-modele M` | modèle ElevenLabs : `eleven_multilingual_sts_v2` ou `eleven_english_sts_v2` | `eleven_multilingual_sts_v2` |
+| `--elevenlabs-credits` | affiche l'offre ElevenLabs, les crédits restants du mois et la date de remise à zéro, puis quitte | |
+| `--confirmer-consentement VOIX` | note dans `voix.json` (champ daté `consentement_confirme`) que la personne a donné son accord ; exigé avant le clonage chez ElevenLabs | |
+| `--voix-retirer-elevenlabs VOIX` | supprime chez ElevenLabs le clone de cette voix (libère un emplacement) | |
 | `--sans-nettoyage` | en chant, convertir la voix isolée complète sans séparer voix principale et chœurs ni retirer la reverb : la chaîne d'avant, plus rapide | nettoyage |
 | `--sans-paroles` | ni transcription ni traduction des paroles, ni pistes de sous-titres, `.srt` ou `.lrc` ; avec `--remix`, la vidéo est refaite sans les paroles | clé `paroles` de la configuration, sinon oui |
 | `--autotune [N]` | auto-tune de la voix, de 0 à 100 (70 sans valeur, 0 : désactivé) ; version « (auto-tune) » en plus de la normale ; en parole, seulement avec cette option ; avec `--remix` sans option, une version auto-tune existante est refaite à la même intensité | clé `autotune` de la configuration, sinon 0 |
@@ -793,7 +799,7 @@ Dans la vidéo doublée :
 
 - le mode et ses mesures ;
 - la hauteur et le décalage de chaque passage, et la décision d'octave avec sa raison (`decision_hauteur`) ;
-- le moteur utilisé (`moteur` : `yingmusic` ou `seedvc` ; `moteur_info` : moteur demandé, repli éventuel sur
+- le moteur utilisé (`moteur` : `yingmusic`, `seedvc` ou `elevenlabs` ; `moteur_info` : moteur demandé, repli éventuel sur
   Seed-VC et sa raison) ;
 - le nettoyage (`nettoyage` : demandé, appliqué ou pourquoi pas, modèles, niveaux de la voix, de la voix principale,
   des chœurs et de la reverb retirée, durées) ;
@@ -1427,6 +1433,52 @@ Mesures sur une voix de synthèse fausse de 29 cents (médiane), avec un vibrato
 | 70 | 8,5 cents | 11,8 cents |
 | 100 | 1,6 cent | 2,5 cents |
 
+## Moteur ElevenLabs (facultatif)
+
+Troisième moteur, en ligne et payant : `--moteur elevenlabs` (ou `doubler --config moteur elevenlabs`) confie la
+conversion de la voix au changement de voix d'ElevenLabs (speech-to-speech, `POST /v1/voice-changer`). Modèle par
+défaut `eleven_multilingual_sts_v2` ; `--elevenlabs-modele eleven_english_sts_v2` pour l'anglais seul. L'API de
+doublage d'ElevenLabs n'est pas utilisée : elle traduit forcément et ne laisse pas choisir la voix.
+
+**Déroulement.** Le noyau GPU (Kaggle, Modal ou Runpod) fait comme d'habitude la séparation, le nettoyage, la décision
+de hauteur et les paroles. Puis, sur votre machine, la voix source est transposée par Rubber Band du décalage décidé,
+envoyée à ElevenLabs par morceaux de 4 min (la limite est de 5 min par requête), recollée avec un fondu de 0,5 s, et
+mixée comme avec les autres moteurs.
+
+**Clé.** Créez une clé API sur le site d'ElevenLabs, puis, au choix :
+
+```sh
+export ELEVENLABS_API_KEY=…                                  # pour la session
+mkdir -p ~/.config/elevenlabs && (umask 077; cat > ~/.config/elevenlabs/cle)  # coller la clé, puis Ctrl-D
+```
+
+La variable l'emporte sur le fichier. La clé n'est jamais affichée ni écrite dans un journal, et jamais envoyée à
+Kaggle, Modal ou Runpod : tout l'échange avec ElevenLabs part de votre machine.
+
+**Consentement et clonage.** ElevenLabs clone la voix cible (clonage instantané) à partir de sa référence. Il faut
+d'abord confirmer que la personne a donné son accord :
+
+```sh
+doubler --confirmer-consentement charles      # écrit consentement_confirme (daté) dans voix.json
+doubler "Chanson.mp4" --voix charles --moteur elevenlabs
+doubler --voix-retirer-elevenlabs charles     # supprime le clone chez ElevenLabs
+```
+
+L'identifiant du clone (`voice_id`) est gardé dans `voix.json` et la voix est reclonée si la référence change. Les
+voix d'artiste gardées par `--voix-depuis` sont refusées. L'offre Starter compte 10 emplacements de voix :
+`--voix-retirer-elevenlabs` en libère un.
+
+**Crédits.** Avant chaque travail, `doubler` estime le coût (1 000 crédits par minute de voix, plus 5 % de marge) et
+lit le reste du mois chez ElevenLabs. S'il ne suffit pas, le travail est refusé et un autre moteur est proposé.
+`doubler --elevenlabs-credits` affiche l'offre, le reste du mois et la date de remise à zéro.
+
+**Limites de cette première version.**
+
+- Une seule voix : ni `--comparer`, ni duo ou une voix par chanteur, ni `--affinee`.
+- Le noyau convertit quand même avec un moteur local : du temps GPU est perdu.
+- ElevenLabs renvoie du MP3 128 k (le PCM exige l'offre Pro).
+- L'interface GTK et le site web ne proposent pas encore ElevenLabs.
+
 ## Temps de traitement
 
 Temps mesurés de bout en bout, à 30 pas, avec les outils préparés (`--preparer-outils`).
@@ -1598,6 +1650,8 @@ profite aussi. Nettoyage et chœurs compris ; en mode `auto`, il suppose du chan
   sans le contexte de la chanson.
 - **Extraits** : un extrait commence sur l'image clé qui précède `--debut`, donc souvent un peu plus tôt.
 - **Son** : la sortie est en stéréo, même si la vidéo était en 5.1.
+- **ElevenLabs** : une seule voix par doublage, voix renvoyée en MP3 128 k, temps GPU perdu par le noyau, pas
+  encore dans l'interface ni sur le site (voir [Moteur ElevenLabs](#moteur-elevenlabs-facultatif)).
 - **Kaggle** : il faut une connexion internet et le quota GPU gratuit du compte. Chaque appel à Kaggle a une limite
   de temps (2 min pour un état, 30 min pour un envoi). Une coupure réseau est tolérée jusqu'à 3 h ; au-delà,
   `doubler --reprendre` finit la session. Kaggle ne vérifie le quota qu'au démarrage d'une session : `doubler` lancé
@@ -1667,6 +1721,7 @@ docs: README complet
 ├── doubler.py               commande doubler : extraction, envoi et suivi Kaggle, reprise, mixage, vidéo, voix
 ├── affiner.py               commande affiner : affinage d'une voix sur son chant (voir docs/affinage.md)
 ├── transposition.py         transposition de la musique seule (Rubber Band R3, par ctypes)
+├── moteur_elevenlabs.py     moteur facultatif ElevenLabs : clé, client HTTP, crédits, clonage, conversion par morceaux
 ├── calcul.py                moyens de calcul (kaggle, modal, runpod, auto) : cartes, prix, estimation en dollars, versions
 ├── calcul_modal.py          Modal côté PC (lance le client modal) ; calcul_modal_hote.py : l'application éphémère
 ├── calcul_runpod.py         Runpod : pod, minuterie, suppression, nettoyage (runpodctl, ssh, scp)

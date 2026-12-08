@@ -4,6 +4,7 @@ bin/voix-la usr/bin
 doubler.py usr/lib/voix-la
 affiner.py usr/lib/voix-la
 transposition.py usr/lib/voix-la
+moteur_elevenlabs.py usr/lib/voix-la
 calcul.py usr/lib/voix-la
 calcul_modal.py usr/lib/voix-la
 calcul_modal_hote.py usr/lib/voix-la

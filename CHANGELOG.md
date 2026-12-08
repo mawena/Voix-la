@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.32.0] - 2026-12-08
+
 ### Ajouté
 
 - Moteur facultatif `elevenlabs` (`doubler --moteur elevenlabs`, ou `doubler --config moteur elevenlabs`) : la voix
@@ -1084,7 +1086,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.31.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/mawena/Voix-la/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/mawena/Voix-la/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/mawena/Voix-la/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/mawena/Voix-la/compare/v0.28.3...v0.29.0

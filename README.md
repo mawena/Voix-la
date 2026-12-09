@@ -1802,6 +1802,10 @@ inclus dans ce dépôt ; chacun garde sa propre licence.
 | [FFmpeg](https://ffmpeg.org) | extraction, FLAC, mixage, dé-esseur, limiteur, encodage, remise sur la vidéo | LGPL / GPL |
 | GTK 4, libadwaita, PyGObject, GStreamer | interface graphique (en cours), installés sur le PC | LGPL |
 
+## Identité visuelle
+
+Toutes les interfaces (service web, site, appli Android, interface GTK) suivent la charte « Graphite » : gris neutres, encre comme seul accent, couleur réservée aux états (succès, alerte, erreur), thème clair ou sombre selon le système.
+
 ## Licence
 
 Code sous licence MIT : voir [LICENSE](LICENSE). Copyright (c) 2026 mawena.

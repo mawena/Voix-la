@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Charte « Graphite » : fond bg clair, accent = encre, aucune couleur décorative. -->
 <resources>
-    <color name="fond">#F5F4FA</color>
-    <color name="fond_icone">#0D0E1B</color>
+    <color name="fond">#F7F7F8</color>
+    <color name="encre">#18181B</color>
+    <color name="fond_icone">#0E0E10</color>
     <style name="Theme.Voixla" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>
-        <item name="android:colorAccent">#6A3AD0</item>
+        <item name="android:colorAccent">@color/encre</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/fond</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

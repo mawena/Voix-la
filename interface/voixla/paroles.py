@@ -656,7 +656,7 @@ def _esc(texte):
 
 
 def balisage(ligne, i_mot, couleur):
-    """Texte Pango d'une ligne : mots déjà chantés tels quels, mot en cours souligné à la couleur donnée (« #3584e4 »),
+    """Texte Pango d'une ligne : mots déjà chantés tels quels, mot en cours souligné à la couleur donnée (« #18181b »),
     mots à venir atténués ; la ponctuation suit le mot qui la précède. i_mot = None : la ligne a commencé mais pas son
     premier mot (tout est à venir) ; i_mot = -1 ou ligne sans mots : le texte tel quel (ligne suivante)."""
     if ligne is None:

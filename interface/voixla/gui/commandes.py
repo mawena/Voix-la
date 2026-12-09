@@ -20,6 +20,7 @@ from gi.repository import Gio, GLib, Gtk
 
 from .. import formats
 from .. import lecture as regles
+from .visualisations import accent
 
 TIC_MS = 250
 GLISSE_MS = 80               # déplacements regroupés pendant qu'on fait glisser la barre
@@ -268,8 +269,7 @@ class Commandes(Gtk.Box):
         debut, fin = self.echelle.get_slider_range()
         curseur = max(0, fin - debut)
         x0, utile = rect.x + curseur / 2, max(1.0, rect.width - curseur)
-        ok, c = self.get_style_context().lookup_color("accent_color")
-        r, v, bl = (c.red, c.green, c.blue) if ok else (0.21, 0.52, 0.89)
+        r, v, bl = accent(self)
         milieu = rect.y + rect.height / 2
         xa = x0 + utile * min(1.0, b[0] / duree)
         if regles.boucle_complete(b):

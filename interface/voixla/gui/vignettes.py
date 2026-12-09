@@ -4,7 +4,7 @@ défilement, et le widget qui les dessine (ou dessine une pochette générée).
 - **Quelle image** : une image de la vidéo doublée, prise au tiers (voixla.pistes.preparer_miniature, forme « large »,
   le même cache que la miniature de la barre de lecture : ~/.cache/voix-la/miniatures/). Pour un doublage sans vidéo,
   la pochette intégrée au MP3, sur un fond flou tiré d'elle-même. Sans rien de tout cela, une pochette générée : un
-  dégradé tiré du titre (voixla.bibliotheque.couleurs_pochette) et une note.
+  aplat gris tiré du titre (voixla.bibliotheque.couleurs_pochette) et une note.
 - **Sans jamais bloquer l'interface** : un fil lit les miniatures déjà en cache (une lecture de fichier et un décodage
   JPEG, quelques millisecondes) ; deux fils au plus en préparent de nouvelles (ffprobe puis ffmpeg, sous nice -n 19 et
   ionice -c3). Les deux files servent la dernière demande d'abord : ce qu'on voit passe devant ce qu'on a déjà fait
@@ -14,7 +14,6 @@ défilement, et le widget qui les dessine (ou dessine une pochette générée).
   les retrouve sans rien relire.
 """
 
-import math
 import threading
 import time
 import traceback
@@ -253,7 +252,7 @@ def _rgba(rgb, alpha=1.0):
 
 
 class Vignette(Gtk.Widget):
-    """Une image 16:9 aux coins arrondis : la miniature si elle est là, sinon le dégradé de la pochette générée (la note
+    """Une image 16:9 aux coins arrondis : la miniature si elle est là, sinon l'aplat gris de la pochette générée (la note
     est un Gtk.Image posé par-dessus, voir Image). Hauteur = largeur × 9/16."""
 
     __gtype_name__ = "VoixlaVignette"
@@ -298,24 +297,8 @@ class Vignette(Gtk.Widget):
             s.append_scaled_texture(t, Gsk.ScalingFilter.LINEAR,
                                     Graphene.Rect().init((l - dl) / 2, (h - dh) / 2, dl, dh))
         else:
-            a, b, angle = self.couleurs
-            r = math.radians(angle)
-            cx, cy, demi = l / 2, h / 2, (abs(l * math.cos(r)) + abs(h * math.sin(r))) / 2
-            debut = Graphene.Point().init(cx - math.cos(r) * demi, cy - math.sin(r) * demi)
-            fin = Graphene.Point().init(cx + math.cos(r) * demi, cy + math.sin(r) * demi)
-            arrets = []
-            for pos, c in ((0.0, a), (1.0, b)):
-                arret = Gsk.ColorStop()
-                arret.offset, arret.color = pos, _rgba(c)
-                arrets.append(arret)
-            s.append_linear_gradient(cadre, debut, fin, arrets)
-            # un léger voile en bas : la durée et les badges, en blanc, restent lisibles
-            voile = []
-            for pos, alpha in ((0.55, 0.0), (1.0, 0.22)):
-                arret = Gsk.ColorStop()
-                arret.offset, arret.color = pos, _rgba((0, 0, 0), alpha)
-                voile.append(arret)
-            s.append_linear_gradient(cadre, Graphene.Point().init(0, 0), Graphene.Point().init(0, h), voile)
+            # pochette générée : un aplat gris (charte Graphite, ni couleur ni dégradé)
+            s.append_color(_rgba(self.couleurs[0]), cadre)
         s.pop()
 
 

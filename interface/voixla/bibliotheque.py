@@ -500,10 +500,9 @@ def description_accessible(entree):
 
 # --- Pochettes générées --------------------------------------------------------------------------------------------
 
-# Dégradés de la palette GNOME, assez sombres pour une note blanche, en clair comme en sombre
-DEGRADES = (("#1c71d8", "#813d9c"), ("#26a269", "#1a5fb4"), ("#e66100", "#c01c28"), ("#9141ac", "#e01b24"),
-            ("#2190a4", "#26a269"), ("#986a44", "#63452c"), ("#c01c28", "#813d9c"), ("#1a5fb4", "#2190a4"),
-            ("#c64600", "#9141ac"), ("#3d3846", "#1c71d8"), ("#a51d2d", "#e66100"), ("#613583", "#1c71d8"))
+# Charte « Graphite » : aplats de gris neutres (zinc), sans couleur ni dégradé, assez sombres pour une note blanche,
+# en clair comme en sombre. Le gris varie selon le titre pour distinguer les pochettes voisines.
+GRIS = ("#27272a", "#2e2e33", "#3f3f46", "#45454c", "#52525b", "#5c5c64", "#63636b", "#71717a")
 
 
 def _rgb(hexa):
@@ -512,8 +511,9 @@ def _rgb(hexa):
 
 
 def couleurs_pochette(titre):
-    """((r, g, b), (r, g, b), angle) : le dégradé de la pochette générée d'un titre, toujours le même pour un titre
-    (sha1, et non hash(), qui change d'un lancement à l'autre)."""
+    """((r, g, b), (r, g, b), angle) : l'aplat gris de la pochette générée d'un titre (les deux couleurs sont égales ;
+    la forme à deux couleurs et un angle est gardée pour l'export vidéo), toujours le même pour un titre (sha1, et non
+    hash(), qui change d'un lancement à l'autre)."""
     h = hashlib.sha1(normaliser(titre).encode("utf-8")).digest()
-    a, b = DEGRADES[h[0] % len(DEGRADES)]
-    return _rgb(a), _rgb(b), (45, 90, 135, 160)[h[1] % 4]
+    gris = _rgb(GRIS[h[0] % len(GRIS)])
+    return gris, gris, (45, 90, 135, 160)[h[1] % 4]

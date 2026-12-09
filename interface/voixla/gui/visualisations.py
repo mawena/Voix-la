@@ -38,15 +38,33 @@ def sombre():
     return Adw.StyleManager.get_default().get_dark()
 
 
+def _rgb(hexa):
+    return tuple(int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
+
+# Charte « Graphite » : couleurs d'état et gris discret, clair / sombre.
+ETATS = {
+    False: {"succes": _rgb("#2f7d4f"), "alerte": _rgb("#b26b00"), "erreur": _rgb("#c0392b"),
+            "discret": _rgb("#71717a"), "encre": _rgb("#18181b")},
+    True: {"succes": _rgb("#4caf7a"), "alerte": _rgb("#d9a03f"), "erreur": _rgb("#e5685c"),
+           "discret": _rgb("#8a8a93"), "encre": _rgb("#ececee")},
+}
+
+
+def etat(nom):
+    """Couleur Graphite (rgb) : « succes », « alerte », « erreur », « discret » ou « encre »."""
+    return ETATS[bool(sombre())][nom]
+
+
 def accent(widget):
-    """Couleur d'accent du thème (rgb), bleu GNOME à défaut."""
+    """Couleur d'accent du thème (rgb), encre Graphite à défaut."""
     try:
         ok, c = widget.get_style_context().lookup_color("accent_color")
         if ok:
             return c.red, c.green, c.blue
     except (AttributeError, TypeError):
         pass
-    return 0.21, 0.52, 0.89
+    return etat("encre")
 
 
 class Animateur:
@@ -272,7 +290,7 @@ class Melodie(Visu):
         self._tracer(cr, xs, self.cons[i0:i1], None, haut, h, neutre, 0.85, 1.2, [4, 3])
         if self.montrer_autotune and self.autotune is not None:
             # la version auto-tune : ambre, trait moyen, par-dessus (là où l'auto-tune corrige, il quitte le plein)
-            self._tracer(cr, xs, self.autotune[i0:i1], None, haut, h, COULEUR_AUTOTUNE, 0.95, 1.6, None)
+            self._tracer(cr, xs, self.autotune[i0:i1], None, haut, h, etat("discret"), 0.95, 1.6, None)
         cr.restore()
         x = g + (self.position - t0) / (t1 - t0) * w
         if g <= x <= g + w:
@@ -319,9 +337,6 @@ class Melodie(Visu):
         cr.set_dash([], 0)
 
 
-COULEUR_AUTOTUNE = (0.90, 0.55, 0.05)   # ambre
-
-
 def legende_melodie(autotune=False):
     # les éléments passent à la ligne dans une fenêtre étroite (la page ne déborde pas à droite)
     b = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=16, row_spacing=2, homogeneous=False,
@@ -334,7 +349,7 @@ def legende_melodie(autotune=False):
         def dessiner(_z, cr, w, h, motif=motif, z=z):
             fg = z.get_color()
             if motif == "autotune":
-                cr.set_source_rgba(*COULEUR_AUTOTUNE, 0.95)
+                cr.set_source_rgba(*etat("discret"), 0.95)
             else:
                 cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.8)
             cr.set_line_width({"fin": 1.0, "tirets": 1.6, "plein": 2.6, "autotune": 1.6}[motif])
@@ -354,14 +369,14 @@ def legende_melodie(autotune=False):
 
 def palette(fonce):
     """Table 256 × RGBA : les faibles niveaux sont transparents (le fond du thème reste visible) ; en sombre, des
-    tons chauds de plus en plus clairs ; en clair, une encre bleue de plus en plus foncée."""
+    gris de plus en plus clairs ; en clair, une encre grise de plus en plus foncée (charte « Graphite »)."""
     x = np.linspace(0, 1, 256)
     if fonce:
-        reperes = [(0.0, (40, 20, 90)), (0.35, (120, 40, 140)), (0.6, (220, 70, 90)), (0.8, (250, 150, 50)),
-                   (1.0, (255, 240, 170))]
+        reperes = [(0.0, (63, 63, 70)), (0.35, (113, 113, 122)), (0.6, (161, 161, 170)), (0.8, (212, 212, 216)),
+                   (1.0, (250, 250, 250))]
     else:
-        reperes = [(0.0, (150, 180, 230)), (0.35, (70, 110, 210)), (0.6, (40, 60, 170)), (0.8, (40, 20, 110)),
-                   (1.0, (10, 5, 40))]
+        reperes = [(0.0, (212, 212, 216)), (0.35, (161, 161, 170)), (0.6, (113, 113, 122)), (0.8, (63, 63, 70)),
+                   (1.0, (24, 24, 27))]
     pos = [p for p, _ in reperes]
     rgb = np.stack([np.interp(x, pos, [c[k] for _, c in reperes]) for k in range(3)], 1)
     alpha = np.clip(x / 0.35, 0, 1) ** 1.3 * 255
@@ -613,7 +628,7 @@ class VuMetre(Visu):
         cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.12)
         cr.rectangle(x, 2, jauge, hauteur - 4)
         cr.fill()
-        teinte = (0.15, 0.64, 0.41) if n < 0.8 else (0.9, 0.65, 0.04) if n < 0.95 else (0.88, 0.11, 0.14)
+        teinte = etat("succes") if n < 0.8 else etat("alerte") if n < 0.95 else etat("erreur")
         cr.set_source_rgba(*teinte, 0.9)
         cr.rectangle(x, hauteur - 2 - n * (hauteur - 4), jauge, n * (hauteur - 4))
         cr.fill()

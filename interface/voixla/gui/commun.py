@@ -38,17 +38,70 @@ CSS = b"""
 .plein-ecran { background: black; color: white; }
 .plein-ecran-texte { color: white; }
 .plein-ecran-tete { padding: 14px 22px; border-radius: 0;
-                    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0)); color: white; }
+                    background: rgba(0, 0, 0, 0.6); color: white; }
 .commandes-plein-ecran { padding: 10px 16px 8px 16px; border-radius: 16px; background: rgba(0, 0, 0, 0.66);
                          color: white; }
 """
 
 
+# Charte « Graphite » : gris neutres, accent = encre, couleur réservée aux états.
+GRAPHITE = {
+    False: {  # clair
+        "accent_bg_color": "#18181b", "accent_fg_color": "#ffffff", "accent_color": "#18181b",
+        "window_bg_color": "#f7f7f8", "window_fg_color": "#18181b",
+        "view_bg_color": "#ffffff", "view_fg_color": "#18181b",
+        "headerbar_bg_color": "#f7f7f8", "headerbar_fg_color": "#18181b",
+        "sidebar_bg_color": "#efeff1", "sidebar_fg_color": "#18181b",
+        "card_bg_color": "#ffffff", "card_fg_color": "#18181b",
+        "popover_bg_color": "#ffffff", "popover_fg_color": "#18181b",
+        "dialog_bg_color": "#ffffff", "dialog_fg_color": "#18181b",
+        "success_bg_color": "#2f7d4f", "success_fg_color": "#ffffff", "success_color": "#2f7d4f",
+        "warning_bg_color": "#b26b00", "warning_fg_color": "#ffffff", "warning_color": "#b26b00",
+        "error_bg_color": "#c0392b", "error_fg_color": "#ffffff", "error_color": "#c0392b",
+        "destructive_bg_color": "#c0392b", "destructive_fg_color": "#ffffff", "destructive_color": "#c0392b",
+    },
+    True: {  # sombre
+        "accent_bg_color": "#ececee", "accent_fg_color": "#111113", "accent_color": "#ececee",
+        "window_bg_color": "#0e0e10", "window_fg_color": "#ececee",
+        "view_bg_color": "#161618", "view_fg_color": "#ececee",
+        "headerbar_bg_color": "#0e0e10", "headerbar_fg_color": "#ececee",
+        "sidebar_bg_color": "#161618", "sidebar_fg_color": "#ececee",
+        "card_bg_color": "#161618", "card_fg_color": "#ececee",
+        "popover_bg_color": "#1c1c1f", "popover_fg_color": "#ececee",
+        "dialog_bg_color": "#161618", "dialog_fg_color": "#ececee",
+        "success_bg_color": "#4caf7a", "success_fg_color": "#111113", "success_color": "#4caf7a",
+        "warning_bg_color": "#d9a03f", "warning_fg_color": "#111113", "warning_color": "#d9a03f",
+        "error_bg_color": "#e5685c", "error_fg_color": "#111113", "error_color": "#e5685c",
+        "destructive_bg_color": "#e5685c", "destructive_fg_color": "#111113", "destructive_color": "#e5685c",
+    },
+}
+
+
+def css_graphite(sombre):
+    """CSS des couleurs Graphite : @define-color (libadwaita ≤ 1.5) et variables CSS (GTK ≥ 4.16, libadwaita ≥ 1.6)."""
+    couleurs = GRAPHITE[bool(sombre)]
+    lignes = [f"@define-color {nom} {val};" for nom, val in couleurs.items()]
+    if (Gtk.get_major_version(), Gtk.get_minor_version()) >= (4, 16):
+        lignes.append(":root { " + " ".join(f"--{nom.replace('_', '-')}: {val};"
+                                             for nom, val in couleurs.items()) + " }")
+    return "\n".join(lignes).encode()
+
+
 def installer_css():
+    affichage = Gdk.Display.get_default()
     fournisseur = Gtk.CssProvider()
     fournisseur.load_from_data(CSS, -1)
-    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), fournisseur,
-                                              Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    Gtk.StyleContext.add_provider_for_display(affichage, fournisseur, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    # Couleurs Graphite, rechargées quand le système passe du clair au sombre.
+    couleurs = Gtk.CssProvider()
+    gestionnaire = Adw.StyleManager.get_default()
+
+    def appliquer(*_):
+        couleurs.load_from_data(css_graphite(gestionnaire.get_dark()), -1)
+
+    appliquer()
+    Gtk.StyleContext.add_provider_for_display(affichage, couleurs, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    gestionnaire.connect("notify::dark", appliquer)
 
 
 def en_fil(travail, fini=None, erreur=None):

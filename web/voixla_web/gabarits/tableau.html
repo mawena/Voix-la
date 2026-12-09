@@ -48,7 +48,7 @@
   </form>
   {% else %}
   <div class="vide">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
     <p><strong>Ajoutez d’abord une voix.</strong></p>
     <p>Envoyez un court enregistrement dans « Mes voix » : il servira à doubler vos vidéos.</p>
   </div>
@@ -80,11 +80,11 @@
           {% else %}<small class="doux">Détail des étapes indisponible pour ce doublage.</small>{% endif %}</details>{% endif %}</td>
       <td class="masque-mobile cout">{{ (d.cout_usd if d.cout_usd is not none else d.cout_estime_usd)|dollars }}</td>
       <td class="actions-ligne">
-        {% if d.etat == 'fini' and d.sortie %}<a class="bouton petit icone" href="/doublages/{{ d.id }}/fichier" title="Télécharger" aria-label="Télécharger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a>{% endif %}
+        {% if d.etat == 'fini' and d.sortie %}<a class="bouton petit icone" href="/doublages/{{ d.id }}/fichier" title="Télécharger" aria-label="Télécharger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a>{% endif %}
         {% if d.etat in ('en_file', 'en_cours') %}
-          <form class="ligne" method="post" action="/doublages/{{ d.id }}/annuler"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="second petit icone" title="Annuler" aria-label="Annuler"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></form>
+          <form class="ligne" method="post" action="/doublages/{{ d.id }}/annuler"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="second petit icone" title="Annuler" aria-label="Annuler"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></form>
         {% else %}
-          <form class="ligne" method="post" action="/doublages/{{ d.id }}/supprimer" onsubmit="return confirm('Supprimer ce doublage ?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger petit icone" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></form>
+          <form class="ligne" method="post" action="/doublages/{{ d.id }}/supprimer" onsubmit="return confirm('Supprimer ce doublage ?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger petit icone" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></form>
         {% endif %}
       </td>
     </tr>
@@ -94,7 +94,7 @@
   </div>
   {% else %}
   <div class="vide">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>
     <p><strong>Aucun doublage pour l’instant.</strong></p>
     <p>Envoyez une vidéo ou un son ci-dessus : le résultat apparaîtra ici.</p>
   </div>
@@ -110,7 +110,7 @@
   {% for v in voix %}
     <tr><td>{{ v.nom }}</td>
       <td><span class="etat {{ v.etat }}">{{ etats.get(v.etat, v.etat) }}</span>{% if v.message %}<br><small class="doux">{{ v.message }}</small>{% endif %}</td>
-      <td class="actions-voix">{% if v.etat == 'prete' %}<button type="button" class="second petit icone ecouter-voix" data-src="/voix/{{ v.id }}/reference" title="Écouter l'enregistrement" aria-label="Écouter l'enregistrement de {{ v.nom }}">▶</button>{% endif %}<form class="ligne" method="post" action="/voix/{{ v.id }}/supprimer" onsubmit="return confirm('Supprimer la voix {{ v.nom }} ?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger petit icone" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></form></td></tr>
+      <td class="actions-voix">{% if v.etat == 'prete' %}<button type="button" class="second petit icone ecouter-voix" data-src="/voix/{{ v.id }}/reference" title="Écouter l'enregistrement" aria-label="Écouter l'enregistrement de {{ v.nom }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></button>{% endif %}<form class="ligne" method="post" action="/voix/{{ v.id }}/supprimer" onsubmit="return confirm('Supprimer la voix {{ v.nom }} ?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger petit icone" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></form></td></tr>
   {% endfor %}
   </tbody></table>
   <audio id="ecoute-voix" preload="none" hidden></audio>
@@ -118,19 +118,20 @@
   (function () {
     const lecteur = document.getElementById('ecoute-voix');
     let actif = null;
-    const remettre = () => { if (actif) { actif.textContent = '▶'; actif = null; } };
+    const PLAY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>', PAUSE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>', ERREUR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    const remettre = () => { if (actif) { actif.innerHTML = PLAY; actif = null; } };
     lecteur.addEventListener('ended', remettre);
     document.querySelectorAll('.ecouter-voix').forEach(b => b.addEventListener('click', () => {
       const meme = actif === b;
       lecteur.pause(); remettre();
       if (meme) return;
       lecteur.src = b.dataset.src;
-      lecteur.play().then(() => { actif = b; b.textContent = '❚❚'; }).catch(() => { b.textContent = '✕'; });
+      lecteur.play().then(() => { actif = b; b.innerHTML = PAUSE; }).catch(() => { b.innerHTML = ERREUR; });
     }));
   })();
   </script>
   {% endif %}
-  <a class="bouton plein" href="/voix/nouvelle" style="padding:1.1rem 1.2rem;font-size:1.2rem">🎤 Ajouter ma voix pas à pas</a>
+  <a class="bouton plein" href="/voix/nouvelle" style="padding:1.1rem 1.2rem;font-size:1.2rem"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>Ajouter ma voix pas à pas</a>
   <details style="margin-top:1rem">
     <summary>Envoyer un fichier</summary>
   <form method="post" action="/voix" enctype="multipart/form-data" data-envoi="voix">

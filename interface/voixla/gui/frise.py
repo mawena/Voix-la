@@ -8,12 +8,19 @@ from gi.repository import Gtk, Pango, PangoCairo  # noqa: E402
 
 from .. import formats, rapports  # noqa: E402
 
+
+def _rgb(hexa):
+    return tuple(int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
+
+# Charte « Graphite » : des gris neutres (zinc), assez foncés pour que le texte blanc reste lisible ; foncé et clair
+# alternent pour que deux passages voisins se distinguent.
 COULEURS = {
-    "homme": (0.21, 0.52, 0.89),      # bleu
-    "femme": (0.75, 0.38, 0.80),      # violet
-    "inconnu": (0.90, 0.65, 0.04),    # ambre
+    "homme": _rgb("#3f3f46"),
+    "femme": _rgb("#6b6b74"),
+    "inconnu": _rgb("#8a8a93"),
 }
-LOCUTEURS = [(0.13, 0.57, 0.64), (0.90, 0.38, 0.0), (0.15, 0.64, 0.41), (0.75, 0.11, 0.16)]
+LOCUTEURS = [_rgb("#3f3f46"), _rgb("#71717a"), _rgb("#52525b"), _rgb("#8a8a93")]
 LIBELLES = {"homme": "Voix d’homme", "femme": "Voix de femme", "inconnu": "Voix inconnue", "muet": "Muet"}
 
 
@@ -138,9 +145,8 @@ class Frise(Gtk.DrawingArea):
 
 # --- Une voix par chanteur : quelle voix cible chante chaque passage ---------------------------------------------------
 
-# sarcelle, orange (la 1re et la 2e voix cible, comme avant), puis violet, vert, rose, bleu : jusqu'à six voix cibles
-COULEURS_VOIX = [(0.13, 0.57, 0.64), (0.90, 0.38, 0.0), (0.58, 0.36, 0.80), (0.36, 0.67, 0.17), (0.85, 0.24, 0.50),
-                 (0.20, 0.38, 0.85)]
+# six gris distincts (et différents de ceux des genres), foncé et clair en alternance : jusqu'à six voix cibles
+COULEURS_VOIX = [_rgb("#2e2e33"), _rgb("#7a7a83"), _rgb("#4a4a52"), _rgb("#8f8f98"), _rgb("#393940"), _rgb("#63636b")]
 
 
 def couleur_voix(i):

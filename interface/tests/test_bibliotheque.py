@@ -268,12 +268,14 @@ class EssaiPetitesFonctions(unittest.TestCase):
         a = bib.couleurs_pochette("Chanson sans image")
         self.assertEqual(a, bib.couleurs_pochette("CHANSON SANS IMAGE"), "stable, sans casse")
         self.assertIn(a[2], (45, 90, 135, 160))
+        self.assertEqual(a[0], a[1], "un aplat, pas de dégradé (charte Graphite)")
         for c in a[:2]:
             self.assertTrue(all(0 <= x <= 1 for x in c))
+            self.assertLess(max(c) - min(c), 0.05, "un gris neutre, pas une couleur")
             # assez sombre pour une note blanche, en clair comme en sombre
             self.assertLess(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 0.6)
         vus = {bib.couleurs_pochette(f"Titre {i}")[:2] for i in range(60)}
-        self.assertGreater(len(vus), 6, "des titres différents, des dégradés différents")
+        self.assertGreater(len(vus), 6, "des titres différents, des gris différents")
 
     def test_preferences(self):
         self.assertEqual(bib.preferences({}), bib.PREFERENCES)

@@ -32,14 +32,13 @@ from .analyses import analyses, derniere_ligne  # noqa: E402
 from .enregistreur import Enregistrement, sources_micro  # noqa: E402
 from .lecteur import media  # noqa: E402
 from .lecture import Apercu  # noqa: E402
-from .visualisations import accent  # noqa: E402
+from .visualisations import accent, etat  # noqa: E402
 from .vue_paroles import Karaoke  # noqa: E402
 
 DECOMPTE_S = 3
 QUEUE_S = 0.6                 # après la fin du beat, on enregistre encore la latence et un peu plus
 MODES = (("entier", "Chanson entière"), ("extrait", "Extrait"), ("boucle", "Extrait en boucle"))
 DEFAUT = {"latence_ms": 0, "micro": None, "repetitions": 3, "derniere": ""}
-ROUGE = (0.88, 0.11, 0.14)
 
 CSS = b"""
 .score-karaoke { font-size: 4.2em; font-weight: 800; font-feature-settings: "tnum"; }
@@ -258,7 +257,7 @@ class CourbeJustesse(Gtk.DrawingArea):
                 continue
             x0, x1 = self._x(max(self.t0, l["debut"]), g, w), self._x(min(self.t1, l["fin"]), g, w)
             faux = l.get("score") is not None and l["score"] < justesse.SEUIL_LIGNE_FAUSSE
-            cr.set_source_rgba(*(ROUGE if faux else texte), 0.10 if faux else (0.05 if k % 2 else 0.025))
+            cr.set_source_rgba(*(etat("erreur") if faux else texte), 0.10 if faux else (0.05 if k % 2 else 0.025))
             cr.rectangle(x0, haut, x1 - x0, h)
             cr.fill()
             lay, lt, ht = self._texte(cr, str(l.get("i", k) + 1))
@@ -298,9 +297,9 @@ class CourbeJustesse(Gtk.DrawingArea):
         # l'original en bandes larges et pâles (la note à tenir), ta voix en trait par-dessus
         bande = max(5.0, min(10.0, h / max(1.0, self.m_hi - self.m_lo)))
         self._tracer(cr, self.ref, g, w, haut, h, lambda _t: (*texte, 0.22), bande, rond=False)
-        couleur = accent(self)
+        couleur, rouge = accent(self), etat("erreur")
         self._tracer(cr, self.prise, g, w, haut, h,
-                     lambda t: (*ROUGE, 0.95) if any(a <= t < b for a, b in faux) else (*couleur, 0.95), 2.2)
+                     lambda t: (*rouge, 0.95) if any(a <= t < b for a, b in faux) else (*couleur, 0.95), 2.2)
         cr.restore()
         if self.position is not None and self.t0 <= self.position <= self.t1:
             x = self._x(self.position, g, w)

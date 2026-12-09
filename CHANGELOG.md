@@ -7,6 +7,27 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.33.0] - 2026-12-09
+
+### Modifié
+
+- Charte visuelle « Graphite », commune aux applications de Charles : gris neutres, encre comme seul accent
+  (quasi noir en clair, quasi blanc en sombre), plus de bleu, de violet, de dégradé ni de lueur ; la couleur est
+  réservée aux états (succès, alerte, erreur). Thème clair et sombre suivant le système.
+- Service web et site vitrine : jetons CSS clair/sombre, boutons principaux en aplat et secondaires au contour,
+  élément actif en gris, rayons 8/12/16 px, transitions de 140 ms, police Inter ou système (chiffres en
+  JetBrains Mono), icônes Lucide au trait à la place des emoji, formes d'onde en gris, favicons et
+  `theme-color` Graphite.
+- Appli Android : thème Material 3 sur les jetons, sans couleur dynamique, police système, barres système et
+  icône Graphite (versionName 0.33.0).
+- Interface GTK : accent libadwaita Graphite (rechargé au passage clair/sombre), pochettes par défaut en aplats
+  gris, frise des chanteurs en gris alternés, jauge de niveau et notes fausses aux couleurs d'état, icône
+  Graphite. Le jaune du karaoké incrusté dans les vidéos exportées ne change pas.
+
+### Retiré
+
+- Police Bricolage Grotesque (site, service web, appli Android) et sa conversion lors de la construction de l'APK.
+
 ## [0.32.0] - 2026-12-08
 
 ### Ajouté
@@ -1086,7 +1107,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.32.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/mawena/Voix-la/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/mawena/Voix-la/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/mawena/Voix-la/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/mawena/Voix-la/compare/v0.29.0...v0.30.0

@@ -9,7 +9,6 @@
 - l'APK non signé revient dans android/sortie/voix-la-<version>-non-signe.apk.
 
 La signature se fait ensuite sur le VPS (zipalign + apksigner), jamais sur Modal.
-Au premier passage, la police du site (woff2) est convertie en TTF pour res/font/.
 """
 
 from __future__ import annotations
@@ -24,8 +23,6 @@ import modal
 
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parent
-POLICE_WOFF2 = RACINE / "web" / "voixla_web" / "statique" / "bricolage-grotesque.woff2"
-POLICE_TTF = ICI / "app" / "src" / "main" / "res" / "font" / "bricolage.ttf"
 EXCLUS = {"build", ".gradle", "sortie", ".kotlin", ".idea", "local.properties"}
 
 SDK = "/opt/android-sdk"
@@ -76,18 +73,6 @@ def construire(archive: bytes) -> dict:
     return resultat
 
 
-@app.function(image=image, timeout=300)
-def convertir_police(woff2: bytes) -> bytes:
-    """woff2 (police variable du site) -> TTF lisible par Android (res/font)."""
-    from fontTools.ttLib import TTFont
-
-    police = TTFont(io.BytesIO(woff2))
-    police.flavor = None
-    sortie = io.BytesIO()
-    police.save(sortie)
-    return sortie.getvalue()
-
-
 def archiver() -> bytes:
     """Archive tar.gz du dossier android/, sans les produits de construction."""
     tampon = io.BytesIO()
@@ -109,10 +94,6 @@ def principal() -> int:
     sortie = ICI / "sortie"
     sortie.mkdir(exist_ok=True)
     with modal.enable_output(), app.run():
-        if not POLICE_TTF.exists() and POLICE_WOFF2.exists():
-            print("Conversion de la police du site…", flush=True)
-            POLICE_TTF.parent.mkdir(parents=True, exist_ok=True)
-            POLICE_TTF.write_bytes(convertir_police.remote(POLICE_WOFF2.read_bytes()))
         archive = archiver()
         print(f"Envoi du projet ({len(archive) // 1024} Ko) et construction…", flush=True)
         res = construire.remote(archive)

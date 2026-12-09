@@ -1,28 +1,28 @@
 Architectures: all amd64
 Codename: stable
 Components: main
-Date: Wed, 09 Dec 2026 06:58:16 +0000
+Date: Wed, 09 Dec 2026 09:13:07 +0000
 Description: Voix-là, doublage par voix clonée
 Label: Voix-là
 Origin: Voix-là
 Suite: stable
 MD5Sum:
- f5faecf4b90884ac4c51eeb89ddce8fb            12075 main/binary-all/Packages
- ea68b632a7d9510bbdcf6e9ff7637cbe             2144 main/binary-all/Packages.gz
+ 42f91a9664b708323b77955d09cd6e85            14381 main/binary-all/Packages
+ 12f186ba742ba0cbe6cbd6c34048a55e             2268 main/binary-all/Packages.gz
  d41d8cd98f00b204e9800998ecf8427e                0 main/binary-amd64/Packages
  4a4dd3598707603b3f76a2378a4504aa               20 main/binary-amd64/Packages.gz
 SHA1:
- 65755a84bfa978ffbc0ba8db2e6defa56652cde0            12075 main/binary-all/Packages
- 8a407c1fe728b71440b2763300801e1b4be7e1ac             2144 main/binary-all/Packages.gz
+ 42634062885db63cd880e77926a9f2b4fd847a7d            14381 main/binary-all/Packages
+ fc0053bbbdae76bc589bf69788189eb2a5c04685             2268 main/binary-all/Packages.gz
  da39a3ee5e6b4b0d3255bfef95601890afd80709                0 main/binary-amd64/Packages
  a0fddd5458378c1bf3c10dd2f5c060d1347741ed               20 main/binary-amd64/Packages.gz
 SHA256:
- 85bc5b4bdddaef037ba9596a5ce0dae227daef975511ea1e728c84149bfee68f            12075 main/binary-all/Packages
- 5d4594bf9ad06cf3a1f9cf67010aecd0b75d5387f909fca09571a5d236097ddb             2144 main/binary-all/Packages.gz
+ 88e851264660d9b0a11488f09a41f7c16bfc4b2ee0f7a8625dc55c7ac5690324            14381 main/binary-all/Packages
+ 279abef07ef02318dd70c2b34a8bfc0c169de597a7cc3c464c9d2ece7348106e             2268 main/binary-all/Packages.gz
  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855                0 main/binary-amd64/Packages
  f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec               20 main/binary-amd64/Packages.gz
 SHA512:
- a052eaa3c1f174cefcc520dc5ab91b8d9bc013f8cf34dc02c07acb92c3060667ac3383893896d24406a3714cc1c406254787ba6c9c0c756fb0898187ae2e0873            12075 main/binary-all/Packages
- d6a4f378b45dfa83f4b476b6f678cfe1508aa07f295745aed7e3e1f11acaadbf5fb9bd0dd7d76ea0f4be0f624a36ff9ab1cbce6ac720917d4fe80b55a1babe30             2144 main/binary-all/Packages.gz
+ 368043e14bc027f4fccbc3b6a132678bad580655bd676f6061feebf81276a71e8d2b20836b68b9f8a4bde5af17a35e0c800c18ec3e169fbabfe8a450a5551904            14381 main/binary-all/Packages
+ e4e1dd0617b9f162d4e51e5123368089795b757e192103f915c062fd4b442ce021c435a8e125a42144df14df27a1da198ef24824388700a95ee2d1af67f3150a             2268 main/binary-all/Packages.gz
  cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e                0 main/binary-amd64/Packages
  1b46b9b08d5b338be9d732a1724795b2eab63daffde377218727c90857b79fe6a47bceed495117fcde60f7339812ef75ef4c69f82dd79fb69b6cbf8006b521f2               20 main/binary-amd64/Packages.gz

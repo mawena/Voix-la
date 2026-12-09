@@ -7,6 +7,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.33.1] - 2026-12-09
+
+### Corrigé
+
+- Service web : la zone principale occupait 86rem et restait collée à gauche, laissant un grand vide à droite
+  sur les écrans larges ; elle prend maintenant toute la largeur (jusqu'à 120rem, centrée).
+- Champ « Chercher un doublage » sans style (fin, petite police) : il suit la charte comme les autres champs,
+  et le filtre d'état se place à côté au lieu de passer à la ligne.
+
 ## [0.33.0] - 2026-12-09
 
 ### Modifié
@@ -1107,7 +1116,8 @@ Première version publique.
     `VOIXLA_DECODAGE_MATERIEL=1` remet le décodage matériel ;
   - les essais automatiques laissaient le son de l'application coupé.
 
-[Non publié]: https://github.com/mawena/Voix-la/compare/v0.33.0...HEAD
+[Non publié]: https://github.com/mawena/Voix-la/compare/v0.33.1...HEAD
+[0.33.1]: https://github.com/mawena/Voix-la/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/mawena/Voix-la/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/mawena/Voix-la/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/mawena/Voix-la/compare/v0.30.0...v0.31.0

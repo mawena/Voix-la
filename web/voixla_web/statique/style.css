@@ -123,7 +123,7 @@ footer.pied a{color:var(--fg-muted)}
 .qui form{grid-column:2;font-size:.9rem}
 .qui button.lien{color:var(--fg-muted)}
 .qui button.lien:hover{color:var(--error)}
-.zone{padding:2.4rem var(--marge) 4rem;max-width:86rem;width:100%}
+.zone{padding:2.4rem var(--marge) 4rem;max-width:120rem;width:100%;margin:0 auto}
 
 /* Tableau de bord */
 .entete{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:2rem}
@@ -152,7 +152,7 @@ footer.pied a{color:var(--fg-muted)}
 
 /* Formulaires */
 label{display:block;font-weight:500;font-size:.93rem;margin:1rem 0 .35rem}
-input[type=email],input[type=password],input[type=text],input[type=number],select,input[type=file]{
+input[type=email],input[type=password],input[type=text],input[type=search],input[type=number],select,input[type=file]{
   width:100%;font:inherit;padding:.65rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--fg);
   transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
 input::placeholder{color:var(--subtle);opacity:1}
@@ -320,7 +320,7 @@ details.pistes{margin-top:.6rem}
 details.pistes summary{cursor:pointer}
 .filtres{display:flex;gap:.5rem;margin:0 0 .8rem;flex-wrap:wrap}
 .filtres input{flex:1 1 12rem}
-.filtres select{flex:0 0 auto}
+.filtres select{flex:0 0 auto;width:auto;min-width:10rem}
 
 /* Icônes Lucide au trait (boutons d'écoute, assistant) */
 .ico{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}

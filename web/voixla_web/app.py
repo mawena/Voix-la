@@ -6,6 +6,7 @@ import unicodedata
 import shutil
 import subprocess
 import time
+from collections import defaultdict, deque
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -13,6 +14,7 @@ from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import ClientDisconnect
 
@@ -54,6 +56,43 @@ def duree_lisible(s):
         return f'{s // 60} min {s % 60:02d} s'
     return f'{s // 3600} h {s % 3600 // 60:02d} min'
    # retour vers l'appli Android après Google ou Portier
+# Pages publiques indexables (les autres reçoivent noindex) et en-têtes de sécurité
+INDEXABLES = ('/', '/connexion', '/inscription', '/mentions-legales', '/confidentialite', '/cgu')
+PREFIXES_INDEXABLES = ('/statique/', '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/favicon.ico',
+                       '/apple-touch-icon.png')
+STATS = 'https://stats.mawena.cloud'
+CSP = ("default-src 'self'; script-src 'self' " + STATS + "; style-src 'self'; style-src-attr 'unsafe-inline'; "
+       "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' " + STATS + "; "
+       "manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; "
+       "form-action 'self'; object-src 'none'")
+ENTETES = {'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff',
+           'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY',
+           'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), interest-cohort=()'}
+# Limitation de débit par IP : (nombre d'essais, fenêtre en secondes)
+LIMITES = {'connexion': (10, 15 * 60), 'inscription': (5, 3600), 'oubli': (5, 3600)}
+
+
+class Limiteur:
+    """Compteur glissant en mémoire, par (type, IP). Suffit pour un seul processus uvicorn."""
+    def __init__(self, limites):
+        self.limites, self.essais = limites, defaultdict(deque)
+
+    def attente(self, type_, ip):
+        """0 si l'essai est permis (et compté), sinon le nombre de secondes à attendre."""
+        n, fenetre = self.limites[type_]
+        maintenant = time.monotonic()
+        q = self.essais[(type_, ip)]
+        while q and q[0] <= maintenant - fenetre:
+            q.popleft()
+        if len(q) >= n:
+            return int(q[0] + fenetre - maintenant) + 1
+        q.append(maintenant)
+        if len(self.essais) > 10000:   # ménage des IP silencieuses
+            for k in [k for k, v in self.essais.items() if not v]:
+                del self.essais[k]
+        return 0
+
+
 ETATS = {'en_file': 'en file', 'en_cours': 'en cours', 'fini': 'fini', 'erreur': 'erreur', 'annule': 'annulé',
          'prete': 'prête'}
 
@@ -66,6 +105,17 @@ def creer(conf=None):
     app.add_middleware(SessionMiddleware, secret_key=conf.secret_session, session_cookie='voixla',
                        max_age=30 * 86400, same_site='lax', https_only=conf.url.startswith('https'))
     app.mount('/statique', StaticFiles(directory=ICI / 'statique'), name='statique')
+    limiteur = Limiteur(LIMITES)
+
+    @app.middleware('http')
+    async def entetes(req, appel):
+        rep = await appel(req)
+        for k, v in ENTETES.items():
+            rep.headers.setdefault(k, v)
+        chemin = req.url.path
+        if chemin not in INDEXABLES and not chemin.startswith(PREFIXES_INDEXABLES):
+            rep.headers['X-Robots-Tag'] = 'noindex, nofollow'
+        return rep
     gabarits = Jinja2Templates(directory=ICI / 'gabarits')
     gabarits.env.globals.update(etats=ETATS, fournisseurs=conf.fournisseurs, inscription=conf.inscription)
     gabarits.env.filters['date'] = lambda t: time.strftime('%d/%m/%Y %H:%M', time.localtime(t)) if t else ''
@@ -93,8 +143,22 @@ def creer(conf=None):
     def page(req, gabarit, code=200, **ctx):
         return gabarits.TemplateResponse(req, gabarit, {'moi': moi(req), 'csrf': s.jeton_csrf(req.session),
                                                     'message': req.session.pop('message', None),
-                                                    'apk': apk_android().is_file(), **ctx},
+                                                    'apk': apk_android().is_file(),
+                                                    'indexable': code == 200 and req.url.path in INDEXABLES, **ctx},
                                          status_code=code)
+
+    def trop_vite(req, type_):
+        """Réponse 429 si l'IP dépasse la limite de ce type d'essai, sinon None."""
+        attente = limiteur.attente(type_, req.client.host if req.client else '?')
+        if not attente:
+            return None
+        texte = 'Trop d’essais depuis cette adresse : réessayez dans quelques minutes.'
+        if req.url.path.startswith('/api/'):
+            r = JSONResponse({'erreur': texte}, 429)
+        else:
+            r = page(req, 'erreur.html', 429, titre='Trop d’essais', texte=texte, code_erreur=429)
+        r.headers['Retry-After'] = str(attente)
+        return r
 
     def aller(url, message=None, req=None):
         if message and req is not None:
@@ -130,8 +194,72 @@ def creer(conf=None):
         # avec un jeton Bearer, pas de cookie : une autre page ne peut pas agir à la place de l'utilisateur
         return par_api(req) or s.csrf_ok(req.session, csrf)
 
+    TITRES = {400: 'Demande invalide', 401: 'Connexion requise', 403: 'Accès refusé', 404: 'Page introuvable',
+              405: 'Action impossible', 413: 'Fichier trop lourd', 429: 'Trop d’essais', 500: 'Erreur du serveur'}
+
     def refus(req, texte, code):
-        return JSONResponse({'erreur': texte}, code) if par_api(req) else HTMLResponse(texte, code)
+        if par_api(req):
+            return JSONResponse({'erreur': texte}, code)
+        return page(req, 'erreur.html', code, titre=TITRES.get(code, 'Erreur'), texte=texte, code_erreur=code)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(req, e):
+        texte = {404: 'Cette page n’existe pas ou a été déplacée.',
+                 405: 'Cette action n’est pas possible à cette adresse.'}.get(e.status_code, str(e.detail))
+        if req.url.path.startswith('/api/') or req.url.path.startswith('/statique/'):
+            r = JSONResponse({'erreur': texte}, e.status_code) if req.url.path.startswith('/api/') \
+                else Response(texte, e.status_code, media_type='text/plain; charset=utf-8')
+        else:
+            r = page(req, 'erreur.html', e.status_code, titre=TITRES.get(e.status_code, 'Erreur'), texte=texte,
+                     code_erreur=e.status_code)
+        for k, v in (e.headers or {}).items():
+            r.headers[k] = v
+        return r
+
+    @app.exception_handler(Exception)
+    async def _erreur(req, e):
+        texte = 'Un problème est survenu de notre côté. Réessayez dans un instant.'
+        if req.url.path.startswith('/api/'):
+            return JSONResponse({'erreur': texte}, 500)
+        try:
+            return page(req, 'erreur.html', 500, titre='Erreur du serveur', texte=texte, code_erreur=500)
+        except Exception:
+            return HTMLResponse(texte, 500)
+
+    # --- Pages légales, robots, plan du site, icônes ---
+    @app.get('/mentions-legales', response_class=HTMLResponse)
+    def mentions_legales(req: Request):
+        return page(req, 'mentions-legales.html')
+
+    @app.get('/confidentialite', response_class=HTMLResponse)
+    def confidentialite(req: Request):
+        return page(req, 'confidentialite.html')
+
+    @app.get('/cgu', response_class=HTMLResponse)
+    def cgu(req: Request):
+        return page(req, 'cgu.html')
+
+    @app.get('/robots.txt')
+    def robots():
+        texte = ('User-agent: *\nAllow: /$\nAllow: /connexion\nAllow: /inscription\nAllow: /mentions-legales\n'
+                 'Allow: /confidentialite\nAllow: /cgu\nAllow: /statique/\nDisallow: /\n\n'
+                 f'Sitemap: {conf.url}/sitemap.xml\n')
+        return Response(texte, media_type='text/plain; charset=utf-8')
+
+    @app.get('/sitemap.xml')
+    def sitemap():
+        urls = ''.join(f'<url><loc>{conf.url}{c}</loc></url>' for c in INDEXABLES)
+        return Response('<?xml version="1.0" encoding="UTF-8"?>'
+                        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
+                        media_type='application/xml')
+
+    for chemin, fichier, type_ in (('/site.webmanifest', 'site.webmanifest', 'application/manifest+json'),
+                                   ('/favicon.ico', 'favicon.ico', 'image/x-icon'),
+                                   ('/apple-touch-icon.png', 'apple-touch-icon.png', 'image/png')):
+        def servir(fichier=fichier, type_=type_):
+            return FileResponse(ICI / 'statique' / fichier, media_type=type_,
+                                headers={'Cache-Control': 'public, max-age=604800'})
+        app.add_api_route(chemin, servir, methods=['GET', 'HEAD'], include_in_schema=False)
 
     def exiger(req, admin=False, csrf=None):
         c = moi(req)
@@ -153,11 +281,12 @@ def creer(conf=None):
         return conf.donnees / 'android' / 'voix-la.apk'
 
     @app.get('/android')
-    def android():
+    def android(req: Request):
         """APK de l'appli Android (déposé dans <données>/android/voix-la.apk à chaque release)."""
         f = apk_android()
         if not f.is_file():
-            return HTMLResponse("L'appli Android n'est pas encore disponible.", 404)
+            return page(req, 'erreur.html', 404, titre='Appli Android', code_erreur=404,
+                        texte='L’appli Android n’est pas encore disponible.')
         return FileResponse(f, media_type='application/vnd.android.package-archive', filename='voix-la.apk',
                             headers={'Cache-Control': 'no-cache'})
 
@@ -173,9 +302,14 @@ def creer(conf=None):
 
     @app.post('/inscription')
     def inscription_post(req: Request, email: str = Form(''), nom: str = Form(''), mot_de_passe: str = Form(''),
-                         csrf: str = Form('')):
+                         csrf: str = Form(''), site_web: str = Form('')):
         verifier_csrf(req, csrf)
         email = email.strip().lower()
+        if site_web:   # pot de miel rempli : un robot ; on fait semblant de réussir
+            return page(req, 'info.html', titre='Vérifiez vos courriels',
+                        texte=f'Un lien de confirmation a été envoyé à {email}. Ouvrez-le pour activer votre compte.')
+        if (r := trop_vite(req, 'inscription')):
+            return r
         if conf.inscription != 'libre' and not admin_auto(email):
             return page(req, 'inscription.html', 403, erreur='Les inscriptions sont fermées.')
         if not s.email_valide(email):
@@ -210,8 +344,13 @@ def creer(conf=None):
         return page(req, 'connexion.html')
 
     @app.post('/connexion')
-    def connexion_post(req: Request, email: str = Form(''), mot_de_passe: str = Form(''), csrf: str = Form('')):
+    def connexion_post(req: Request, email: str = Form(''), mot_de_passe: str = Form(''), csrf: str = Form(''),
+                       site_web: str = Form('')):
         verifier_csrf(req, csrf)
+        if site_web:   # pot de miel : un robot
+            return page(req, 'connexion.html', 401, erreur='Adresse ou mot de passe incorrect.', email=email)
+        if (r := trop_vite(req, 'connexion')):
+            return r
         c = base.compte_par_email(email) if s.email_valide(email) else None
         if not c or not c['mot_de_passe'] or not s.verifier(mot_de_passe, c['mot_de_passe']):
             if not c:
@@ -237,9 +376,11 @@ def creer(conf=None):
         return page(req, 'oubli.html')
 
     @app.post('/oubli')
-    def oubli_post(req: Request, email: str = Form(''), csrf: str = Form('')):
+    def oubli_post(req: Request, email: str = Form(''), csrf: str = Form(''), site_web: str = Form('')):
         verifier_csrf(req, csrf)
-        c = base.compte_par_email(email) if s.email_valide(email) else None
+        if not site_web and (r := trop_vite(req, 'oubli')):
+            return r
+        c = base.compte_par_email(email) if s.email_valide(email) and not site_web else None
         if c and not c['bloque']:
             j = base.nouveau_jeton(c['id'], 'reinitialiser', 3600)
             s.envoyer(conf, c['email'], 'Voix-là : nouveau mot de passe',
@@ -790,6 +931,8 @@ def creer(conf=None):
 
     @app.post('/api/v1/connexion')
     async def api_connexion(req: Request):
+        if (r := trop_vite(req, 'connexion')):
+            return r
         try:
             m = await req.json()
             email, mdp, appareil = str(m['email']).strip().lower(), str(m['mot_de_passe']), str(m.get('appareil', ''))

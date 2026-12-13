@@ -1,0 +1,13 @@
+# Sauvegarde quotidienne de Voix-là (voir deploiement/voix-la-sauvegarde). Service utilisateur :
+#   cp deploiement/voix-la-sauvegarde.{service,timer} ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now voix-la-sauvegarde.timer
+[Unit]
+Description=Voix-là : sauvegarde de la base hors du serveur
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/Work/Mawena/Projects/Voix-là/web/deploiement/voix-la-sauvegarde
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Nice=10
+IOSchedulingClass=idle

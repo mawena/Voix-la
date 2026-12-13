@@ -1,0 +1,15 @@
+{
+  "name": "Voix-là",
+  "short_name": "Voix-là",
+  "description": "Doublage vocal par clonage de voix : vos vidéos et vos chansons avec votre propre voix.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e0e10",
+  "theme_color": "#0e0e10",
+  "icons": [
+    {"src": "/statique/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/statique/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/statique/favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

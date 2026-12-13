@@ -120,7 +120,7 @@ class Base:
     # --- Jetons à usage unique ---
     def nouveau_jeton(self, compte, usage, duree_s):
         jeton = secrets.token_urlsafe(32)
-        self.faire('DELETE FROM jetons WHERE compte = ? AND usage = ?', compte, usage)
+        self.faire('DELETE FROM jetons WHERE (compte = ? AND usage = ?) OR expire < ?', compte, usage, time.time())
         self.faire('INSERT INTO jetons VALUES (?, ?, ?, ?)', _h(jeton), compte, usage, time.time() + duree_s)
         return jeton
 

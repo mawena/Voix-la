@@ -1043,7 +1043,7 @@ envoyer des vidéos ou des sons à doubler ; le calcul tourne sur Modal, le site
 - **Envoi par morceaux** : vidéos et enregistrements partent par morceaux de 8 Mo (`POST /envois`, `PUT /envois/<jeton>`
   avec `X-Debut`, `POST /envois/<jeton>/fin`), avec une barre d'avancement en temps réel (pourcentage, Mo envoyés,
   débit, temps restant). Un morceau coupé est renvoyé (8 essais, la position est relue sur le serveur) et l'envoi
-  peut être annulé ; un envoi abandonné est effacé au bout de 24 h. Sans JavaScript, le formulaire classique marche.
+  peut être annulé ; un envoi abandonné est effacé au bout de 24 h (au plus tard à la sauvegarde de la nuit). Sans JavaScript, le formulaire classique marche.
 - **Coûts** : chaque doublage est compté (durée du calcul Modal x 6,25 $/h, prix de la carte la plus chère) ; budget
   global de 25 $ par mois ; pas de limite par compte par défaut (l'admin peut en fixer une à un compte). Un doublage qui dépasserait le budget est refusé.
 - **Administration** (adresses de `admins`) : liste des comptes, blocage, budget propre à un compte.
@@ -1052,6 +1052,14 @@ envoyer des vidéos ou des sons à doubler ; le calcul tourne sur Modal, le site
   pistes séparées à télécharger, commandes depuis l'écran verrouillé, et « Relancer » pour un doublage en erreur
   ou annulé dont la vidéo d'origine est encore là.
 - **API de l'appli** (`/api/v1/…`, jeton `Authorization: Bearer`) : décrite dans [`docs/api.md`](docs/api.md).
+- **Mise en ligne** : pages [mentions légales](https://voix-la.mawena.cloud/mentions-legales),
+  [confidentialité](https://voix-la.mawena.cloud/confidentialite) et [conditions d'utilisation](https://voix-la.mawena.cloud/cgu)
+  liées depuis chaque page ; en-têtes de sécurité posés par l'application (CSP sans script en ligne, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`) et HSTS par nginx ; pages d'erreur 404/429/500 à la
+  charte (JSON sous `/api/`) ; `robots.txt` et `sitemap.xml` limités aux pages publiques, `noindex` partout ailleurs ;
+  balises Open Graph, icônes et manifeste ; limitation des essais par adresse IP (connexion : 10 par 15 min,
+  inscription et mot de passe oublié : 5 par heure) et pot de miel contre les robots ; mesure d'audience Umami
+  (stats.mawena.cloud, sans cookie, Do Not Track respecté, identifiants retirés des adresses envoyées).
 
 ## Appli Android
 
@@ -1110,6 +1118,29 @@ Sans `[smtp]`, les courriels (validation, mot de passe oublié) sont seulement �
 « ID client OAuth » > « Application Web », URI de redirection autorisée
 `https://voix-la.mawena.cloud/auth/google/retour`. Mettre l'identifiant et le secret dans le fichier `google`
 ci-dessus (`chmod 600`), puis `systemctl --user restart voix-la-web`.
+
+### Sauvegarde et restauration
+
+`web/deploiement/voix-la-sauvegarde`, lancé chaque nuit par le timer utilisateur `voix-la-sauvegarde.timer` :
+copie cohérente de la base SQLite, contrôle d'intégrité, compression zstd, envoi vers
+`storagebox:sauvegardes/voix-la/base/`, relecture de la copie envoyée, copie de `android/`, 30 jours gardés ;
+il efface aussi les envois abandonnés depuis plus d'un jour. Les fichiers des comptes sont déjà sur la Storage Box.
+
+```bash
+cp web/deploiement/voix-la-sauvegarde.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now voix-la-sauvegarde.timer
+journalctl --user -u voix-la-sauvegarde -n 5        # dernier compte rendu
+```
+
+Restaurer :
+
+```bash
+rclone lsf storagebox:sauvegardes/voix-la/base/                      # choisir un fichier
+rclone copyto storagebox:sauvegardes/voix-la/base/<fichier>.zst /tmp/b.zst && zstd -d /tmp/b.zst -o /tmp/voix-la.sqlite
+systemctl --user stop voix-la-web
+cp /tmp/voix-la.sqlite ~/.local/share/voix-la-web/voix-la.sqlite     # retirer aussi -wal et -shm s'ils existent
+systemctl --user start voix-la-web
+```
 
 ### Tests
 

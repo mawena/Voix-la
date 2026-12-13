@@ -1,0 +1,11 @@
+# Chaque nuit vers 4 h 45 (heure du serveur) ; rattrapée au démarrage si la machine était éteinte.
+[Unit]
+Description=Voix-là : sauvegarde quotidienne de la base
+
+[Timer]
+OnCalendar=*-*-* 04:45
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

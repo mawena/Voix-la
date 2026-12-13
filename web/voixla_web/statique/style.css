@@ -324,3 +324,31 @@ details.pistes summary{cursor:pointer}
 
 /* Icônes Lucide au trait (boutons d'écoute, assistant) */
 .ico{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* Mise en ligne : lien d'évitement, pot de miel, liens légaux, pages légales et d'erreur */
+.evitement{position:absolute;left:var(--marge);top:-4rem;z-index:50;padding:.55rem .9rem;background:var(--accent);color:var(--accent-fg);border-radius:var(--radius-sm);text-decoration:none;font-weight:600}
+.evitement:focus{top:.75rem}
+.piege{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.liens-legaux{display:flex;flex-wrap:wrap;gap:.2rem .8rem;padding:.9rem .6rem 0;font-size:.8rem}
+.liens-legaux a{color:var(--subtle);text-decoration:none}
+.liens-legaux a:hover{color:var(--fg);text-decoration:underline}
+footer.pied nav{display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+.legal{max-width:46rem;margin:clamp(1.5rem,6vh,3.5rem) 0 2rem}
+.legal .chapeau{color:var(--fg-muted);font-size:1.05rem;margin-bottom:1.6rem}
+.legal h2{margin:2.2rem 0 .6rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.legal ul{padding-left:1.2rem;margin:0 0 .9rem}
+.legal li{margin:.25rem 0}
+.legal .tableau-legal{width:100%;border-collapse:collapse;margin:.4rem 0 1rem;font-size:.94rem}
+.legal .tableau-legal th,.legal .tableau-legal td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid var(--line)}
+.legal .tableau-legal th{font-weight:600;color:var(--fg-muted);font-size:.84rem}
+.legal .maj{color:var(--subtle);font-size:.88rem}
+.erreur-page{max-width:34rem;margin:clamp(2.5rem,12vh,7rem) 0;text-align:left}
+.erreur-page .code{font-family:var(--mono);color:var(--subtle);font-size:.95rem;margin-bottom:.4rem}
+.erreur-page .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+@media (max-width:640px){
+  .legal .tableau-legal thead{display:none}
+  .legal .tableau-legal tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--line)}
+  .legal .tableau-legal td{display:block;border:0;padding:.1rem 0}
+  .legal .tableau-legal td::before{content:attr(data-titre) " : ";color:var(--subtle);font-size:.84rem}
+  footer.pied{flex-direction:column}
+}

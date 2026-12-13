@@ -4,12 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block titre %}Voix-là{% endblock %} · Voix-là</title>
+{% set url_site = 'https://voix-la.mawena.cloud' %}
+<meta name="description" content="{% block description %}Voix-là refait vos vidéos et vos chansons avec votre propre voix : enregistrez une minute de votre voix, envoyez une vidéo, téléchargez le doublage.{% endblock %}">
+{% if indexable %}<link rel="canonical" href="{{ url_site }}{{ request.url.path }}">{% else %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voix-là">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{ self.titre()|trim }} · Voix-là">
+<meta property="og:description" content="{{ self.description()|trim }}">
+<meta property="og:url" content="{{ url_site }}{{ request.url.path }}">
+<meta property="og:image" content="{{ url_site }}/statique/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Voix-là : votre vidéo, avec votre voix.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/statique/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="/statique/style.css?v=10">
+<link rel="stylesheet" href="/statique/style.css?v=11">
+<script src="/statique/pages.js?v=1" defer></script>
+<script src="/statique/stats.js?v=1"></script>
+<script defer src="https://stats.mawena.cloud/script.js" data-website-id="4b9493fe-57f9-45aa-a034-011d1acc5e6d" data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true" data-before-send="voixlaStats"></script>
 </head>
 <body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
 {% set chemin = request.url.path %}
 {% block corps %}
 {% if moi %}
@@ -27,8 +48,9 @@
       <span class="qui-texte"><strong>{{ moi.nom or 'Mon compte' }}</strong><small>{{ moi.email }}</small></span>
       <form class="ligne" method="post" action="/deconnexion"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="lien">Se déconnecter</button></form>
     </div>
+    {% include "_legaux.html" %}
   </aside>
-  <main class="zone">
+  <main class="zone" id="contenu">
     {% if message %}<p class="message" role="status">{{ message }}</p>{% endif %}
     {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
     {% block contenu %}{% endblock %}
@@ -42,14 +64,14 @@
     {% if inscription == 'libre' %}<a class="bouton petit" href="/inscription">Créer un compte</a>{% endif %}
   </nav>
 </header>
-<main class="public">
+<main class="public" id="contenu">
   {% if message %}<p class="message" role="status">{{ message }}</p>{% endif %}
   {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
   {{ self.contenu() }}
 </main>
 <footer class="pied">
   <span>© Voix-là · doublage avec votre propre voix</span>
-  <span><a href="/">Accueil</a> · <a href="/connexion">Se connecter</a>{% if apk %} · <a href="/android" download>Appli Android</a>{% endif %}</span>
+  <nav aria-label="Liens du site"><a href="/">Accueil</a><a href="/connexion">Se connecter</a>{% if apk %}<a href="/android" download>Appli Android</a>{% endif %}<a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><a href="/cgu">Conditions d’utilisation</a></nav>
 </footer>
 {% endif %}
 {% endblock %}

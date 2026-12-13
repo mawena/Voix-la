@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<section class="erreur-page">
+  {% if code_erreur %}<p class="code">Erreur {{ code_erreur }}</p>{% endif %}
+  <h1>{{ titre }}</h1>
+  <p class="chapeau doux">{{ texte }}</p>
+  <div class="actions">
+    {% if moi %}<a class="bouton" href="/tableau">Mes doublages</a>{% else %}<a class="bouton" href="/">Retour à l’accueil</a>{% endif %}
+    {% if not moi and code_erreur in (401, 403) %}<a class="bouton second" href="/connexion">Se connecter</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -32,7 +32,7 @@
           {% if c.admin %}<button class="second petit" name="action" value="retirer_admin">Retirer admin</button>
           {% else %}<button class="second petit" name="action" value="admin">Admin</button>{% endif %}
           {% if not c.email_valide %}<button class="second petit" name="action" value="valider">Confirmer</button>{% endif %}
-          <button class="danger petit" name="action" value="supprimer" onclick="return confirm('Supprimer {{ c.email }} et tous ses fichiers ?')">Supprimer</button>
+          <button class="danger petit" name="action" value="supprimer" data-confirmer="Supprimer {{ c.email }} et tous ses fichiers ?">Supprimer</button>
         </form>
         <form class="ligne budget-ligne" method="post" action="/admin/comptes/{{ c.id }}">
           <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="budget">

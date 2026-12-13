@@ -1,3 +1,11 @@
+voix-la (0.34.0) unstable; urgency=medium
+
+  * Service web : pages légales, en-têtes de sécurité, pages d'erreur,
+    référencement, limitation des essais, mesure d'audience Umami et
+    sauvegarde quotidienne de la base.
+
+ -- mawena <57989130+mawena@users.noreply.github.com>  Sun, 13 Dec 2026 20:00:00 +0100
+
 voix-la (0.33.1) unstable; urgency=medium
 
   * Service web : zone principale sur toute la largeur, champ de recherche

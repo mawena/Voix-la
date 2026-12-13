@@ -7,6 +7,31 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.34.0] - 2026-12-13
+
+### Ajouté
+
+- Service web : pages mentions légales, politique de confidentialité (durées réelles de conservation, sous-traitants,
+  droits, Umami) et conditions d'utilisation, liées depuis toutes les pages et le formulaire d'inscription.
+- En-têtes de sécurité posés par l'application : Content-Security-Policy sans script en ligne, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` ; `X-Robots-Tag: noindex` hors des pages publiques.
+- Pages d'erreur 401, 403, 404, 429 et 500 à la charte Graphite (JSON sous `/api/`).
+- `robots.txt`, `sitemap.xml`, balises Open Graph et Twitter, image de partage, favicon, icônes et manifeste web.
+- Limitation des essais par adresse IP (connexion, inscription, mot de passe oublié, connexion de l'appli) avec
+  réponse 429 et `Retry-After` ; pot de miel contre les robots sur les formulaires.
+- Mesure d'audience Umami (stats.mawena.cloud) sans cookie, Do Not Track respecté, identifiants et jetons retirés
+  des adresses envoyées.
+- Sauvegarde quotidienne de la base vers la Storage Box (`storagebox:sauvegardes/voix-la`), relue après envoi,
+  30 jours gardés ; elle efface aussi les envois abandonnés depuis plus d'un jour.
+- nginx : compression gzip et cache de 7 jours des fichiers statiques versionnés.
+
+### Modifié
+
+- Scripts des pages sortis dans des fichiers (`pages.js`, `tableau.js`, `doublage.js`) ; confirmations sans
+  `onclick` en ligne.
+- Accessibilité : lien « Aller au contenu », décors masqués aux lecteurs d'écran, liens légaux dans un `nav`.
+- Les jetons de validation et de réinitialisation expirés sont effacés de la base.
+
 ## [0.33.1] - 2026-12-09
 
 ### Corrigé

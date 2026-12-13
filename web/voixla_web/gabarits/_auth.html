@@ -1,18 +1,19 @@
 {% extends "base.html" %}
 {% block corps %}
 <div class="partage">
-  <section class="vitrine" aria-hidden="true">
+  <section class="vitrine">
     <a class="marque" href="/"><img src="/statique/favicon.svg" alt="">Voix-là</a>
-    <div class="vitrine-texte">
+    <div class="vitrine-texte" aria-hidden="true">
       <p class="sur-titre">Même chanson, autre timbre</p>
       <p class="accroche">La musique reste.<br>La voix devient <em>la vôtre</em>.</p>
     </div>
     {% include "_ondes.html" %}
   </section>
-  <main class="formulaire">
+  <main class="formulaire" id="contenu">
     {% if message %}<p class="message" role="status">{{ message }}</p>{% endif %}
     {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
     {% block contenu %}{% endblock %}
+    {% include "_legaux.html" %}
   </main>
 </div>
 {% endblock %}

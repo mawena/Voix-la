@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}Politique de confidentialité{% endblock %}
+{% block description %}Les données que Voix-là traite, pourquoi, combien de temps et comment exercer vos droits.{% endblock %}
+{% block contenu %}
+<article class="legal">
+  <p class="sur-titre">Vos données</p>
+  <h1>Politique de confidentialité</h1>
+  <p class="chapeau">En bref : nous gardons le strict nécessaire pour faire vos doublages, sans publicité ni revente, et vous pouvez tout faire effacer.</p>
+  <p class="maj">Mise à jour : 13 décembre 2026</p>
+
+  <h2>Responsable du traitement</h2>
+  <p>Charles Gamligo (Mawena), développeur indépendant, Lomé, Togo. Contact : <a href="mailto:charles.gamligo@mawena.cloud">charles.gamligo@mawena.cloud</a>.</p>
+
+  <h2>Ce que nous traitons</h2>
+  <table class="tableau-legal">
+    <thead><tr><th scope="col">Données</th><th scope="col">Pourquoi</th><th scope="col">Base</th><th scope="col">Durée</th></tr></thead>
+    <tbody>
+      <tr><td data-titre="Données">Adresse e-mail, nom, mot de passe (haché, jamais lisible), identifiant Google ou Portier si vous les utilisez</td><td data-titre="Pourquoi">Créer et protéger votre compte</td><td data-titre="Base">Exécution du service</td><td data-titre="Durée">Tant que le compte existe</td></tr>
+      <tr><td data-titre="Données">Enregistrements de votre voix</td><td data-titre="Pourquoi">Préparer le modèle de votre voix</td><td data-titre="Base">Votre consentement, donné en envoyant l’enregistrement</td><td data-titre="Durée">L’enregistrement brut est effacé dès que la voix est prête ; la voix préparée est gardée jusqu’à ce que vous la supprimiez</td></tr>
+      <tr><td data-titre="Données">Vidéos et sons envoyés</td><td data-titre="Pourquoi">Faire le doublage</td><td data-titre="Base">Exécution du service</td><td data-titre="Durée">Le fichier d’origine est effacé dès que le doublage est fini (gardé en cas d’erreur, jusqu’à suppression) ; un envoi interrompu est effacé après 1 jour (au plus tard le lendemain)</td></tr>
+      <tr><td data-titre="Données">Doublages produits, étapes et coûts de calcul</td><td data-titre="Pourquoi">Vous rendre le résultat, suivre le budget</td><td data-titre="Base">Exécution du service</td><td data-titre="Durée">Jusqu’à ce que vous supprimiez le doublage</td></tr>
+      <tr><td data-titre="Données">Liens envoyés par courriel</td><td data-titre="Pourquoi">Confirmer l’adresse, changer le mot de passe</td><td data-titre="Base">Exécution du service</td><td data-titre="Durée">3 jours (confirmation) ou 1 heure (mot de passe), puis effacés</td></tr>
+      <tr><td data-titre="Données">Appareils connectés à l’appli Android (nom de l’appareil, dates)</td><td data-titre="Pourquoi">Garder l’appli connectée</td><td data-titre="Base">Exécution du service</td><td data-titre="Durée">Jusqu’à la déconnexion de l’appareil ou la suppression du compte</td></tr>
+      <tr><td data-titre="Données">Journaux du serveur web : adresse IP, date, adresse demandée, code de réponse, navigateur</td><td data-titre="Pourquoi">Sécurité et bon fonctionnement</td><td data-titre="Base">Intérêt légitime</td><td data-titre="Durée">14 jours</td></tr>
+      <tr><td data-titre="Données">Compteur d’essais de connexion par adresse IP (en mémoire)</td><td data-titre="Pourquoi">Bloquer les attaques par force brute</td><td data-titre="Base">Intérêt légitime</td><td data-titre="Durée">1 heure au plus, jamais écrit sur disque</td></tr>
+      <tr><td data-titre="Données">Copies de sauvegarde (base de données)</td><td data-titre="Pourquoi">Reprendre le service après une panne</td><td data-titre="Base">Intérêt légitime</td><td data-titre="Durée">30 jours, envoyées par connexion chiffrée sur l’espace de stockage Hetzner</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Cookies</h2>
+  <p>Voix-là dépose un seul cookie, « voixla », indispensable pour vous garder connecté (30 jours au plus). Il ne sert à rien d’autre : il est exempté de consentement, d’où l’absence de bandeau.</p>
+
+  <h2>Mesure d’audience</h2>
+  <p>Pour savoir quelles pages sont consultées, Voix-là utilise <a href="https://umami.is" rel="noopener">Umami</a>, un outil libre hébergé sur le serveur de l’éditeur (stats.mawena.cloud). Il ne dépose aucun cookie, ne conserve pas votre adresse IP et ne vous suit pas d’un site à l’autre. Les adresses envoyées sont nettoyées avant l’envoi : aucun lien personnel, numéro de doublage ou paramètre n’y figure.</p>
+  <ul>
+    <li>Finalité : statistiques de fréquentation anonymes, pour améliorer le service.</li>
+    <li>Base : intérêt légitime ; mesure anonyme et sans cookie, donc sans consentement à demander.</li>
+    <li>Durée : 25 mois au plus.</li>
+    <li>Si votre navigateur envoie le signal « Do Not Track », aucune visite n’est comptée.</li>
+  </ul>
+
+  <h2>Qui d’autre voit vos données</h2>
+  <ul>
+    <li><strong>Modal Labs</strong> (États-Unis) fait le calcul sur ses cartes graphiques : il reçoit votre voix préparée et le son à doubler, dans un espace effacé à la fin du calcul. Ce transfert hors de votre pays est nécessaire au service.</li>
+    <li><strong>Contabo</strong> et <strong>Hetzner</strong> (Allemagne) hébergent le serveur et les fichiers.</li>
+    <li><strong>Google</strong>, seulement si vous choisissez « Continuer avec Google » : il nous transmet votre adresse et votre nom.</li>
+  </ul>
+  <p>Les courriels partent du serveur de messagerie de l’éditeur. Rien n’est vendu ni utilisé pour de la publicité, et vos voix ne servent à entraîner aucun autre modèle.</p>
+
+  <h2>Vos droits</h2>
+  <p>Vous pouvez accéder à vos données, les corriger, les faire effacer, en demander une copie ou vous opposer à un traitement. Vous supprimez vous-même vos voix et vos doublages depuis votre espace. Pour supprimer tout le compte, écrivez depuis l’adresse du compte à <a href="mailto:charles.gamligo@mawena.cloud">charles.gamligo@mawena.cloud</a> : il est effacé, avec tous ses fichiers, sous 30 jours ; il disparaît des sauvegardes au plus 30 jours plus tard.</p>
+  <p>Vous pouvez aussi saisir l’autorité de protection des données de votre pays : au Togo, l’Instance de protection des données à caractère personnel (IPDCP) ; dans l’Union européenne, l’autorité de votre pays (la CNIL en France).</p>
+
+  <h2>Sécurité</h2>
+  <p>Connexion chiffrée (HTTPS), mots de passe hachés, nombre d’essais de connexion limité, fichiers de chaque compte séparés et accessibles à lui seul.</p>
+</article>
+{% endblock %}

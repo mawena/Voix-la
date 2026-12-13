@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Sauvegarde quotidienne de Voix-là hors du serveur (lancée par voix-la-sauvegarde.timer, service utilisateur).
+#   1. copie cohérente de la base SQLite (« .backup », sans arrêter le service) et contrôle d'intégrité ;
+#   2. compression (zstd) puis envoi par rclone vers storagebox:sauvegardes/voix-la ;
+#   3. essai de restauration : la copie envoyée est relue, décompressée et contrôlée de nouveau ;
+#   4. copie du dossier android/ (APK publié) ; les sauvegardes de plus de 30 jours sont effacées ;
+#   5. entretien : les envois par morceaux abandonnés depuis plus d'un jour sont effacés (promesse de la
+#      politique de confidentialité, même si le compte ne renvoie plus rien).
+# Les fichiers des comptes (voix, doublages) sont déjà sur la Storage Box (comptes/ → montage rclone).
+# Restaurer : voir le README (« Sauvegarde et restauration »).
+set -euo pipefail
+
+DONNEES="${VOIXLA_DONNEES:-$HOME/.local/share/voix-la-web}"
+DEST="${VOIXLA_SAUVEGARDE_DEST:-storagebox:sauvegardes/voix-la}"
+JOURS="${VOIXLA_SAUVEGARDE_JOURS:-30}"
+BASE="$DONNEES/voix-la.sqlite"
+
+[ -f "$BASE" ] || { echo "base introuvable : $BASE" >&2; exit 1; }
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+nom="voix-la-$(date -u +%Y%m%d-%H%M%S).sqlite"
+controler() { local r; r="$(sqlite3 "$1" 'PRAGMA integrity_check;')"; [ "$r" = ok ] || { echo "base abîmée ($1) : $r" >&2; exit 1; }; }
+
+sqlite3 "$BASE" ".backup '$tmp/$nom'"
+controler "$tmp/$nom"
+zstd -q -19 --rm "$tmp/$nom"
+rclone copyto "$tmp/$nom.zst" "$DEST/base/$nom.zst"
+
+# Essai de restauration depuis la copie distante.
+mkdir "$tmp/essai"
+rclone copyto "$DEST/base/$nom.zst" "$tmp/essai/$nom.zst"
+zstd -q -d --rm "$tmp/essai/$nom.zst"
+controler "$tmp/essai/$nom"
+comptes="$(sqlite3 "$tmp/essai/$nom" 'SELECT count(*) FROM comptes;')"
+
+[ -d "$DONNEES/android" ] && rclone sync "$DONNEES/android" "$DEST/android"
+rclone delete --min-age "${JOURS}d" "$DEST/base"
+
+purges=0
+if [ -d "$DONNEES/envois" ]; then
+    purges="$(find "$DONNEES/envois" -mindepth 2 -maxdepth 2 -mmin +1440 -print -exec rm -rf {} + | wc -l)"
+fi
+echo "Sauvegarde envoyée et relue : $DEST/base/$nom.zst ($comptes comptes, intégrité ok, $JOURS jours gardés) ; $purges envoi(s) abandonné(s) effacé(s)."

@@ -35,6 +35,7 @@ def test_pages_legales_et_seo(env):
     assert '/confidentialite' in cl.get('/').text and '/mentions-legales' in cl.get('/inscription').text
     r = cl.get('/robots.txt')
     assert r.status_code == 200 and 'Sitemap:' in r.text and 'Disallow: /' in r.text
+    assert 'Allow: /sitemap.xml' in r.text                     # Google doit pouvoir lire le sitemap
     r = cl.get('/sitemap.xml')
     assert r.status_code == 200 and '<loc>http://essai/</loc>' in r.text and '/tableau' not in r.text
     for url in ('/site.webmanifest', '/favicon.ico', '/apple-touch-icon.png'):

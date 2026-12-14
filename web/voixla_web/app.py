@@ -242,7 +242,7 @@ def creer(conf=None):
     @app.get('/robots.txt')
     def robots():
         texte = ('User-agent: *\nAllow: /$\nAllow: /connexion\nAllow: /inscription\nAllow: /mentions-legales\n'
-                 'Allow: /confidentialite\nAllow: /cgu\nAllow: /statique/\nDisallow: /\n\n'
+                 'Allow: /confidentialite\nAllow: /cgu\nAllow: /statique/\nAllow: /sitemap.xml\nDisallow: /\n\n'
                  f'Sitemap: {conf.url}/sitemap.xml\n')
         return Response(texte, media_type='text/plain; charset=utf-8')
 

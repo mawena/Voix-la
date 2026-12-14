@@ -7,6 +7,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Non publié]
 
+## [0.34.1] - 2026-12-14
+
+### Corrigé
+- Service web : `robots.txt` autorise `/sitemap.xml`. Le `Disallow: /` le bloquait, et la Search Console
+  ne pouvait pas lire le sitemap.
+
 ## [0.34.0] - 2026-12-13
 
 ### Ajouté
